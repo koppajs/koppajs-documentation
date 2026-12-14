@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the docs shell and navigates through the 0.0.4 route structure", async ({
+test("renders the docs shell and navigates through the 0.0.5 route structure", async ({
   page,
 }) => {
   await page.goto("/");
@@ -79,6 +79,33 @@ test("renders the docs shell and navigates through the 0.0.4 route structure", a
       name: "Use the API page when you need exact contract language.",
     }),
   ).toBeVisible();
+
+  await expect(page.locator("#tree-readiness")).toContainText(
+    "whenComponentTreeReady",
+  );
+  await page.evaluate(() => {
+    window.addEventListener(
+      "koppajs-route-change",
+      () => {
+        const outlet = document.querySelector("#app-outlet");
+        const section = outlet?.querySelector("#route-presentation");
+        if (section && !outlet?.hasAttribute("aria-busy")) {
+          section.setAttribute("data-presented-title", document.title);
+        }
+      },
+      { once: true },
+    );
+  });
+  await page.locator('#tree-readiness a[data-doc-path="/routing"]').click();
+  await expect(page).toHaveURL(/\/routing$/);
+  await expect(page.locator("#route-presentation")).toHaveAttribute(
+    "data-presented-title",
+    "KoppaJS Documentation · Routing",
+  );
+  await expect(page.locator("#router-bootstrap")).toContainText(
+    "waitUntilReady: whenComponentTreeReady",
+  );
+  await expect(page.locator("#app-outlet > documentation-page")).toHaveCount(1);
 
   await page.goto("/missing-route");
 
