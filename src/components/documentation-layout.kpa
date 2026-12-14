@@ -38,7 +38,7 @@
         </div>
       </aside>
 
-      <main id="docs-article" class="documentation-shell__main">
+      <main ref="article" id="docs-article" class="documentation-shell__main">
         {{ pageHtml }}
       </main>
     </div>
@@ -48,8 +48,26 @@
 [ts]
   import {
     getDocumentationNavigationItems,
+    getDocumentationRouteMap,
     getDocumentationShellCopy,
   } from "../documentation-config";
+
+  const hydrateInternalLinks = (element, routeMap) => {
+    element
+      ?.querySelectorAll("a[data-doc-path]")
+      .forEach((link) => {
+        const docPath = link.getAttribute("data-doc-path");
+
+        if (!docPath) {
+          return;
+        }
+
+        const href = routeMap[docPath] ?? docPath;
+
+        link.setAttribute("href", href);
+        link.setAttribute("data-route", href);
+      });
+  };
 
   const isPathActive = (currentPath, candidatePath) => {
     if (!candidatePath || candidatePath === "/overview") {
@@ -89,6 +107,12 @@
     },
     created() {
       this.syncShell();
+    },
+    mounted() {
+      hydrateInternalLinks($refs.article, getDocumentationRouteMap());
+    },
+    updated() {
+      hydrateInternalLinks($refs.article, getDocumentationRouteMap());
     },
   };
 [/ts]

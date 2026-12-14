@@ -16,6 +16,15 @@ This section is intentionally empty.
 
 ---
 
+## [0.0.5]
+
+- Align development and peer dependencies with Core 3.1.0 and Router 0.2.0.
+- Wait for component trees before presenting standalone routes and document
+  readiness on the API and Routing pages. Embedded hosts retain router ownership.
+- Bind internal article links after the nested documentation layout mounts.
+
+---
+
 ## [0.0.4]
 
 - Pin CI and release jobs to Ubuntu 24.04 so Playwright 1.58.2 can install its

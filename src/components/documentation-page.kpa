@@ -13,23 +13,6 @@
     resolveDocumentationPath,
   } from "../documentation-config";
 
-  const hydrateInternalLinks = (element, routeMap) => {
-    element
-      ?.querySelectorAll("a[data-doc-path]")
-      .forEach((link) => {
-        const docPath = link.getAttribute("data-doc-path");
-
-        if (!docPath) {
-          return;
-        }
-
-        const href = routeMap[docPath] ?? docPath;
-
-        link.setAttribute("href", href);
-        link.setAttribute("data-route", href);
-      });
-  };
-
   const resolvePage = () => {
     const routeMap = getDocumentationRouteMap();
     const currentPath =
@@ -103,19 +86,10 @@
         this.path = page.path;
         this.pageHtml = renderPageHtml(page, routeMap);
       },
-      hydrateContent() {
-        const routeMap = getDocumentationRouteMap();
-
-        installCodeBlockCopyButtons(this.element);
-        hydrateInternalLinks(this.element, routeMap);
-      },
     },
     mounted() {
       this.syncPage();
-      this.hydrateContent();
-    },
-    updated() {
-      this.hydrateContent();
+      installCodeBlockCopyButtons(this.element);
     },
   };
 [/ts]

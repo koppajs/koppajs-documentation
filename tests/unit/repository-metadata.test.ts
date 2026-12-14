@@ -55,7 +55,7 @@ describe("repository metadata contract", () => {
     }
   });
 
-  it("declares the 0.0.4 release baseline and local engine policy", () => {
+  it("declares the 0.0.5 release baseline and local engine policy", () => {
     const packageJson = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
     ) as {
@@ -71,7 +71,7 @@ describe("repository metadata contract", () => {
       "utf8",
     ).trim();
 
-    expect(packageJson.version).toBe("0.0.4");
+    expect(packageJson.version).toBe("0.0.5");
     expect(packageJson.engines?.node).toBe(">=22");
     expect(nvmrc).toBe("22");
     expect(npmrc).toContain("engine-strict=true");

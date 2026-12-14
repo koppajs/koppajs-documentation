@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type RouterCtorOptions = {
   outlet: HTMLElement;
   root: Document;
+  presentation: { waitUntilReady: typeof whenComponentTreeReady };
   routes: Array<{
     path: string;
     componentTag?: string;
@@ -15,12 +16,12 @@ const currentRoute = {
   fullPath: "/overview",
 };
 
-const { core, take, routerCtor, routerInit, setDocumentDescription } =
+const { core, take, routerCtor, routerInit, whenComponentTreeReady } =
   vi.hoisted(() => {
     const take = vi.fn();
     const core = Object.assign(vi.fn(), { take });
     const routerInit = vi.fn();
-    const setDocumentDescription = vi.fn();
+    const whenComponentTreeReady = vi.fn();
     const routerCtor = vi.fn(function RouterCtor(options: RouterCtorOptions) {
       void options;
 
@@ -35,18 +36,17 @@ const { core, take, routerCtor, routerInit, setDocumentDescription } =
       take,
       routerCtor,
       routerInit,
-      setDocumentDescription,
+      whenComponentTreeReady,
     };
   });
 
 vi.mock("@koppajs/koppajs-core", () => ({
   Core: core,
+  whenComponentTreeReady,
 }));
 
 vi.mock("@koppajs/koppajs-router", () => ({
-  KOPPAJS_ROUTE_CHANGE_EVENT: "koppajs-route-change",
   KoppajsRouter: routerCtor,
-  setDocumentDescription,
 }));
 
 describe("main bootstrap", () => {
@@ -85,6 +85,18 @@ describe("main bootstrap", () => {
     vi.unstubAllGlobals();
   });
 
+  it("leaves runtime and presentation ownership to the embedding host", async () => {
+    const { registerDocumentation, createDocumentationRoutes } =
+      await import("../../src/integration");
+    registerDocumentation();
+    expect(
+      createDocumentationRoutes({ basePath: "/docs", includeFallback: false }),
+    ).toContainEqual(expect.objectContaining({ path: "/docs/routing" }));
+    expect(take).toHaveBeenCalledTimes(3);
+    expect(core).not.toHaveBeenCalled();
+    expect(routerCtor).not.toHaveBeenCalled();
+  });
+
   it("registers the standalone shell and generic documentation components, then boots the router", async () => {
     await import("../../src/main");
 
@@ -107,6 +119,9 @@ describe("main bootstrap", () => {
     expect(routerCtor).toHaveBeenCalledTimes(1);
     const [routerOptions] = routerCtor.mock.calls[0] ?? [];
 
+    expect(routerOptions?.presentation.waitUntilReady).toBe(
+      whenComponentTreeReady,
+    );
     expect(routerOptions?.routes).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

@@ -1636,6 +1636,7 @@ export const documentationPages = [
     toc: [
       { id: "route-definitions", label: "Route definitions" },
       { id: "router-bootstrap", label: "Router bootstrap" },
+      { id: "route-presentation", label: "Route presentation" },
       { id: "behavior", label: "Runtime behavior" },
     ],
     navOrder: 40,
@@ -1662,7 +1663,7 @@ export const documentationPages = [
             "  {",
             '    path: "/docs",',
             '    name: "docs",',
-            '    redirectTo: { name: "documentation-overview" },',
+            '    redirectTo: { name: "home" },',
             "  },",
             "  {",
             '    path: "*",',
@@ -1684,6 +1685,7 @@ export const documentationPages = [
           "Router initialization",
           "ts",
           [
+            'import { whenComponentTreeReady } from "@koppajs/koppajs-core";',
             'import { KoppajsRouter } from "@koppajs/koppajs-router";',
             "",
             'const outlet = document.querySelector<HTMLElement>("#app-outlet");',
@@ -1698,11 +1700,24 @@ export const documentationPages = [
             "  root: document,",
             "  basePath: import.meta.env.BASE_URL,",
             '  scrollBehavior: "auto",',
+            "  presentation: { waitUntilReady: whenComponentTreeReady },",
             "});",
             "",
             "router.init();",
           ].join("\n"),
         ),
+      ),
+      section(
+        "route-presentation",
+        "Route presentation",
+        "Keep the previous page visible while the next one mounts.",
+        `Router 0.2.0 accepts an optional ${ic("presentation.waitUntilReady")} adapter. Pass the ${docLink("/api", "Core 3.1.0 readiness helper")} directly so it receives the new route element and an abort signal. Without this option the router replaces the outlet synchronously.`,
+        list([
+          "The URL changes first. Both pages can be connected in the outlet, so scope DOM queries to the route element.",
+          "Once the new tree is ready, the router reveals it, updates metadata and emits the route-change event. After hooks and scrolling also follow successful presentation.",
+          `A rejection or timeout keeps the previous page visible without rolling back the URL. Use ${ic("presentation.timeoutMs")} to set a deadline and ${ic("presentation.onError")} to offer a retry.`,
+          `A newer navigation or ${ic("router.destroy()")} aborts the pending wait without calling the error handler.`,
+        ]),
       ),
       section(
         "behavior",
@@ -1951,6 +1966,7 @@ export const documentationPages = [
     ],
     toc: [
       { id: "core-api", label: "Core API" },
+      { id: "tree-readiness", label: "Component tree readiness" },
       { id: "component-contract", label: "Component contract" },
       { id: "template-api", label: "Template API" },
       { id: "limitations", label: "Known limitations" },
@@ -1978,6 +1994,29 @@ export const documentationPages = [
               "Initialize the runtime and mount registered elements found in the DOM.",
             ],
           ],
+        ),
+      ),
+      section(
+        "tree-readiness",
+        "Component tree readiness",
+        "Wait for the first mount of a connected component tree.",
+        `Core 3.1.0 exports ${ic("whenComponentTreeReady(root: HTMLElement, signal?: AbortSignal): Promise<void>")}. Insert the root first. The promise includes nested KoppaJS components discovered in the light DOM and their asynchronous ${ic("mounted")} hooks.`,
+        join(
+          codeBlock(
+            "Mount a view",
+            "ts",
+            [
+              'import { whenComponentTreeReady } from "@koppajs/koppajs-core";',
+              "",
+              "outlet.append(routeRoot);",
+              "await whenComponentTreeReady(routeRoot, navigationSignal);",
+            ].join("\n"),
+          ),
+          list([
+            "Initialization or first-render failures, disconnection and abort reject the promise.",
+            "Unknown elements and non-Core wrappers do not block readiness. Shadow trees, later updates and browser paint are outside this wait.",
+            `For routed views, let the ${docLink("/routing", "router")} manage cancellation and when the page becomes visible.`,
+          ]),
         ),
       ),
       section(

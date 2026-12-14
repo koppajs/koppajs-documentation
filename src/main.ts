@@ -1,16 +1,11 @@
 import "./standalone.css";
 
-import { Core } from "@koppajs/koppajs-core";
-import {
-  KOPPAJS_ROUTE_CHANGE_EVENT,
-  KoppajsRouter,
-  setDocumentDescription,
-} from "@koppajs/koppajs-router";
+import { Core, whenComponentTreeReady } from "@koppajs/koppajs-core";
+import { KoppajsRouter } from "@koppajs/koppajs-router";
 
 import { registerStandaloneShell } from "./components/standalone";
 import {
   createDocumentationRoutes,
-  getDocumentationRouteMeta,
   installDocumentationRouteMap,
   normalizeRedirectedRouteUrl,
   registerDocumentation,
@@ -45,24 +40,9 @@ function bootRouter(): void {
     root: document,
     basePath: import.meta.env.BASE_URL,
     scrollBehavior: "auto",
+    presentation: { waitUntilReady: whenComponentTreeReady },
   });
 
   router.init();
   normalizeRedirectedRouteUrl(router);
-  syncDocumentationMetadata(router.getCurrentRoute().path);
-
-  window.addEventListener(KOPPAJS_ROUTE_CHANGE_EVENT, (event) => {
-    syncDocumentationMetadata(
-      (event as CustomEvent<{ path?: string }>).detail?.path ??
-        router.getCurrentRoute().path,
-    );
-  });
-}
-
-function syncDocumentationMetadata(path: string): void {
-  const metadata = getDocumentationRouteMeta(path);
-
-  document.title = metadata.title;
-  document.documentElement.lang = "en";
-  setDocumentDescription(document, metadata.description);
 }

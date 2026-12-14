@@ -105,27 +105,19 @@ Useful commands:
 
 ## Documentation Surface
 
-The website is intentionally small but real:
+`src/main.ts` boots Core and starts the standalone router once the shell outlet
+exists. Router `^0.2.0` uses Core `^3.1.0`'s `whenComponentTreeReady` to present
+pages after their nested layout mounts. The build uses Vite plugin `^2.0.1`.
 
-- `src/components/app-shell.kpa` owns the persistent frame, hero section, and route outlet
-- `src/app-routes.ts` defines the documentation routes and explicit catch-all page
-- `src/pages/*.kpa` contains route-level documentation pages
-- `src/main.ts` registers KoppaJS components, boots `Core()`, and starts the router
-- `RELEASE.md` and `docs/quality/` define the current release and verification baseline
+`src/documentation-content.ts` includes the readiness API at `/api` and the
+router adapter at `/routing`. `src/documentation-config.ts` generates routes,
+navigation and metadata. Standalone routes redirect `/` to `/overview` and
+include an explicit not-found fallback.
 
-Current top-level routes:
-
-- `/`
-- `/getting-started`
-- `/packages`
-- `/testing`
-- `*` -> not-found fallback
-
-The main implementation references for the site are:
-
-- `@koppajs/koppajs-core`
-- `@koppajs/koppajs-vite-plugin`
-- `@koppajs/koppajs-router`
+Embedded consumers use `src/integration.ts` through the package root or
+`./integration`. The host supplies compatible Core and Router peers and owns
+runtime startup, the outlet and presentation settings. `registerDocumentation()`
+only registers shared components.
 
 ---
 

@@ -16,11 +16,12 @@ their most detailed implementation guidance.
 
 ## Runtime Layout
 
-- `src/components/app-shell.kpa` owns the persistent frame and route outlet.
-- `src/app-routes.ts` owns the top-level route table.
-- `src/pages/*.kpa` owns route-level documentation views.
-- `src/main.ts` registers the components, boots `Core()`, and starts
-  `KoppajsRouter`.
+- `src/components/app-shell.kpa` owns the standalone route outlet.
+- `src/documentation-config.ts` builds routes from `src/documentation-content.ts`.
+- `src/main.ts` boots Core and configures the standalone router to wait for
+  `whenComponentTreeReady` before committing a page and its metadata.
+- `src/integration.ts` exposes shared registration and route helpers without
+  starting a runtime or choosing a presentation strategy for the host.
 
 ## Package Boundaries
 
