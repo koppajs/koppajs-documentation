@@ -1,4 +1,8 @@
-import { ecosystemPackages } from "./ecosystem";
+import {
+  ecosystemPackages,
+  ecosystemProjects,
+  type EcosystemProject,
+} from "./ecosystem";
 
 export type DocumentationAction = {
   readonly label: string;
@@ -132,6 +136,19 @@ const callout = (title: string, body: string, muted = false): string => `
   </aside>
 `;
 
+const repositoryLink = (project: EcosystemProject): string =>
+  `<a class="koppa-link" href="${project.repository}">${project.name} on GitHub</a>`;
+
+const framework = ecosystemProjects.filter(
+  (item) => item.category === "framework",
+);
+const developerTools = ecosystemProjects.filter(
+  (item) => item.category === "developer-tools",
+);
+const resources = ecosystemProjects.filter(
+  (item) => item.category === "supporting-projects",
+);
+
 const packagesTableRows = ecosystemPackages.map((item) => [
   ic(item.name),
   item.role,
@@ -145,10 +162,10 @@ export const documentationPages = [
     name: "documentation-overview",
     label: "Overview",
     description:
-      "Start here after the product overview: package map, learning paths, runtime model, and technical documentation routes.",
+      "Build a KoppaJS app, follow a component from source to the DOM and choose packages for routing or UI5 Web Components.",
     eyebrow: "KoppaJS Documentation",
     headline: "Understand how KoppaJS works before you wire an app.",
-    lead: "The product site explains why KoppaJS exists. The documentation explains how the runtime, Components, router, tooling, packages, and architecture actually work.",
+    lead: "A KoppaJS component is a custom element. Start with a counter, follow a click from its template to a state change, then see how Core updates the DOM.",
     actions: [
       {
         label: "Open Getting Started",
@@ -167,14 +184,14 @@ export const documentationPages = [
       section(
         "how-to-read",
         "Read With Intent",
-        "Use the docs as the technical companion to the product website.",
-        "KoppaJS is marketed as lean, component-first, modular, and explicit. These docs turn that promise into inspectable details: runtime behavior, component contracts, routing, tooling, and package boundaries.",
+        "What are you building?",
+        "Choose a starter for a new app, or add a single component to an existing Vite project.",
         join(
           cardGrid(
             3,
             card(
               "Start with structure",
-              `Read ${docLink("/getting-started", "Getting Started")} if you are opening KoppaJS for the first time or standing up a fresh project.`,
+              `Follow ${docLink("/getting-started", "Getting Started")} to run your first app and find its entry point.`,
               "Path 1",
             ),
             card(
@@ -183,14 +200,14 @@ export const documentationPages = [
               "Path 2",
             ),
             card(
-              "Use reference last",
+              "Look up an API",
               `Use ${docLink("/api", "API")} and ${docLink("/routing", "Routing")} when you need exact contracts rather than orientation.`,
               "Path 3",
             ),
           ),
           callout(
-            "Why this order matters",
-            "KoppaJS stays small on purpose. If the top-level mental model is clear, the rest of the system is easier to inspect and maintain.",
+            "Already using Vite?",
+            `Follow ${docLink("/getting-started/manual-setup", "Manual Setup")} to register one element without replacing your existing app.`,
             true,
           ),
         ),
@@ -198,8 +215,8 @@ export const documentationPages = [
       section(
         "system-map",
         "System Map",
-        "The packages are small, but their boundaries are technical contracts.",
-        "Each official package exists for one main responsibility. The docs explain those boundaries in enough detail that teams can adopt the stack deliberately.",
+        "Which packages build and run the app?",
+        `Both starters use Core and the Vite plugin. Router and the UI5 adapter are independent options. See ${docLink("/packages", "Packages")} for installation commands, developer tools and supporting projects.`,
         join(
           table(
             ["Package", "Role", "Why it exists", "Owns"],
@@ -225,24 +242,24 @@ export const documentationPages = [
         "learning-paths",
         "Learning Paths",
         "Choose the path that matches your immediate task.",
-        "The docs structure is deliberately layered so product teams, framework evaluators, and maintainers can each move in a straight line.",
+        "Try a running example first, inspect how it works or give a second view its own URL.",
         cardGrid(
           3,
           card(
-            "Start in 15 minutes",
+            "Run the counter",
             "Install the tooling, inspect the starter structure, and render a first component without introducing a router yet.",
             "Onboarding",
             docLink("/getting-started/installation", "Installation and setup"),
           ),
           card(
             "Understand architecture",
-            "See how runtime, router, build pipeline, documentation, and contracts line up as separate but cooperating systems.",
+            "Trace a .kpa file through Vite, custom element registration and a reactive DOM update.",
             "Architecture",
             docLink("/architecture", "System architecture"),
           ),
           card(
             "Build a real app",
-            "Move from isolated components to routing, examples, package boundaries, and migration decisions for a long-lived codebase.",
+            "Build a task list, add navigation and decide whether to use UI5 controls.",
             "Delivery",
             docLink("/examples", "Examples and composition"),
           ),
@@ -258,7 +275,7 @@ export const documentationPages = [
       "Choose the right KoppaJS setup path, understand the first project shape, and move from install to a running browser surface quickly.",
     eyebrow: "Getting Started",
     headline: "From an empty directory to a readable application shell.",
-    lead: "KoppaJS does not require a large bootstrap story. The minimal path is a Vite project, the official Vite plugin, explicit component registration, and a root custom element in the page.",
+    lead: "Use create-koppajs to generate a starter, or add Core and the Vite plugin to an existing app. In both cases your entry module registers a custom element that you can use in HTML.",
     actions: [
       {
         label: "Installation",
@@ -283,7 +300,7 @@ export const documentationPages = [
           2,
           card(
             "Scaffold a new app",
-            "Use the official create-koppajs package when you want the current quality baseline, starter scripts, and a predictable structure immediately.",
+            "Run create-koppajs once. It writes the project files and configures Vite. You do not import the generator in your app.",
             "Preferred",
             docLink("/getting-started/installation", "Open installation"),
           ),
@@ -298,8 +315,8 @@ export const documentationPages = [
       section(
         "starter-shape",
         "First Shape",
-        "The initial project should stay small enough to inspect in one sitting.",
-        "A production app can grow well beyond this, but the first baseline should make file responsibility obvious.",
+        "Open the Minimal starter.",
+        "Follow index.html to src/main.ts, then look for the counter tag in app-view.kpa.",
         join(
           codeBlock(
             "Starter tree",
@@ -311,7 +328,9 @@ export const documentationPages = [
               "├── tsconfig.json",
               "├── vite.config.mjs",
               "├── public/",
-              "│   └── favicon.svg",
+              "│   ├── favicon.png",
+              "│   └── koppajs-logo.png",
+              "├── README.md",
               "└── src/",
               "    ├── main.ts",
               "    ├── style.css",
@@ -364,7 +383,7 @@ export const documentationPages = [
       "Install KoppaJS with the supported runtime and build pipeline, then run the dev server from a clean baseline.",
     eyebrow: "Getting Started",
     headline: "Install the supported baseline without hidden setup.",
-    lead: "The quickest stable path is the official scaffolder. It creates a small project with Vite, TypeScript, tests, and the current quality baseline already wired.",
+    lead: "Choose Minimal for a single view or Router for multiple pages. Both include Vite, TypeScript and a working counter. Neither starter includes tests.",
     actions: [
       {
         label: "Project Structure",
@@ -384,84 +403,77 @@ export const documentationPages = [
       section(
         "requirements",
         "Requirements",
-        "Pin the environment before debugging symptoms.",
-        "KoppaJS expects a current browser toolchain and a recent Node runtime. Getting the versions right first removes most bootstrap ambiguity.",
-        join(
-          table(
-            ["Layer", "Requirement", "Reason"],
+        "Check your Node.js version.",
+        `Run ${ic("node --version")} before creating the project. The starter supplies Vite and TypeScript when you install its dependencies.`,
+        table(
+          ["Layer", "Requirement", "Reason"],
+          [
             [
-              [
-                "Node.js",
-                ic(">=22"),
-                "Current baseline across the maintained KoppaJS repositories.",
-              ],
-              [
-                "TypeScript",
-                ic(">=5.5 <6"),
-                "Matches the supported Vite plugin transformation contract.",
-              ],
-              [
-                "Vite",
-                ic("^7.0.0"),
-                "Reference build pipeline used by the official starters.",
-              ],
+              "Node.js",
+              ic(">=22.12.0"),
+              "Required by create-koppajs and both generated projects.",
             ],
-          ),
-          callout(
-            "Why the docs stay explicit here",
-            "Version drift is a common source of framework confusion. The supported baseline is part of the product contract, not trivia.",
-            true,
-          ),
+            [
+              "Vite",
+              "7 in the starters",
+              "The KoppaJS Vite plugin also supports Vite 8 in existing projects.",
+            ],
+            [
+              "TypeScript",
+              "Included",
+              "Checks TypeScript files. The plugin can transform .kpa scripts without a separate TypeScript installation.",
+            ],
+          ],
         ),
       ),
       section(
         "commands",
         "Commands",
-        "Use the scaffolder when you want the current supported baseline.",
-        "The scaffolder creates a working application and keeps the generated files inspectable. It does not hide the runtime model after generation.",
+        "Create the project, then start Vite.",
+        `Choose one creation command. At the starter prompt, press Enter for Minimal or type ${ic("router")} for Router. Wait for project creation to finish before changing directories.`,
         join(
+          codeBlock("Create with pnpm", "bash", "pnpm create koppajs my-app"),
           codeBlock(
-            "Scaffold a new project",
+            "Start with pnpm",
             "bash",
-            [
-              "pnpm create koppajs my-app",
-              "cd my-app",
-              "pnpm install",
-              "pnpm dev",
-            ].join("\n"),
+            "cd my-app\npnpm install\npnpm dev",
           ),
+          codeBlock("Create with npm", "bash", "npm create koppajs my-app"),
+          codeBlock("Or create with npx", "bash", "npx create-koppajs my-app"),
           codeBlock(
-            "Alternative entry points",
+            "Start with npm",
             "bash",
-            ["npm create koppajs my-app", "npx create-koppajs my-app"].join(
-              "\n",
-            ),
+            "cd my-app\nnpm install\nnpm run dev",
+          ),
+          callout(
+            "Check the result",
+            "Open the local URL printed by Vite. Click + to change the count from 0 to 1. In the Router starter, follow the Router link and use Back to return home.",
           ),
         ),
       ),
       section(
         "scripts",
         "Workflow Scripts",
-        "The baseline scripts are deliberately ordinary.",
-        "You should be able to infer what each command does from the package manifest without framework-specific wrappers.",
+        "Which scripts can you run?",
+        "Both starters define these four scripts in package.json. Run them from your project directory.",
         table(
           ["Script", "Command", "Purpose"],
           [
-            [ic("dev"), ic("vite"), "Start the development server."],
+            [ic("dev"), ic("vite --host"), "Start the development server."],
             [
               ic("build"),
-              ic("npm run typecheck && vite build"),
+              ic("tsc --noEmit && vite build"),
               "Create the production bundle after type validation.",
             ],
             [
-              ic("test"),
-              ic("vitest run") + " or repository-specific browser checks",
-              "Run repository-local verification.",
+              ic("typecheck"),
+              ic("tsc --noEmit"),
+              "Check types without building the app.",
             ],
             [
-              ic("preview"),
+              ic("serve"),
               ic("vite preview"),
-              "Inspect the built bundle before deployment.",
+              "After npm run build, use npm run serve to preview the app.",
             ],
           ],
         ),
@@ -496,8 +508,8 @@ export const documentationPages = [
       section(
         "tree",
         "Filesystem",
-        "The baseline should be obvious at a glance.",
-        "There is no generated labyrinth between the source files and the browser surface.",
+        "Find the code behind the page.",
+        "The Minimal starter keeps the counter and its parent in separate files. These are the files you will edit most often.",
         codeBlock(
           "Minimal starter layout",
           "text",
@@ -518,8 +530,8 @@ export const documentationPages = [
       section(
         "roles",
         "Roles",
-        "Each file exists for a visible reason.",
-        "If you cannot explain why a file exists, it probably does not belong in the baseline.",
+        "How does the browser find the counter?",
+        "Start at the module script in index.html and follow the imports.",
         cardGrid(
           2,
           card(
@@ -547,20 +559,12 @@ export const documentationPages = [
       section(
         "variants",
         "Variants",
-        "Add more structure only when the application boundary demands it.",
-        "The router starter is appropriate once the application surface is route-based. Until then, a single custom-element tree is the simpler baseline.",
-        join(
-          list([
-            "Use the minimal starter when one route or one shell is enough to prove the runtime model.",
-            "Use the router starter when navigation and fallback behavior are already part of the first milestone.",
-            "Avoid introducing package layers before the responsibility split is real in the codebase.",
-          ]),
-          callout(
-            "Good first question",
-            "Can a new teammate identify the entry point, root component, and build config in under a minute? If not, the structure is already hiding too much.",
-            true,
-          ),
-        ),
+        "Where is the counter in each starter?",
+        "Both starters use src/counter-component.kpa. Change count: 0 to count: 5, reload the page and press +. You should see 6.",
+        list([
+          `In Minimal, ${ic("app-view.kpa")} contains the counter directly.`,
+          `In Router, ${ic("app-view.kpa")} contains the outlet. ${ic("main.ts")} maps / to ${ic("home-page.kpa")}, which contains the counter. The other views are ${ic("router-page.kpa")} and ${ic("not-found-page.kpa")}.`,
+        ]),
       ),
     ),
   },
@@ -594,7 +598,7 @@ export const documentationPages = [
         "component-file",
         "Component File",
         "A .kpa file keeps template, controller, and styles together.",
-        "The format is explicit enough that you can inspect one file and understand where the view, behavior, and CSS live.",
+        "Here is a simplified version of src/counter-component.kpa. The template reads count and names the methods to call. The script sets the initial value and implements both buttons.",
         codeBlock(
           "counter-component.kpa",
           "kpa",
@@ -630,7 +634,7 @@ export const documentationPages = [
         "bootstrap-file",
         "Bootstrap File",
         "Registration is a visible step, not hidden convention.",
-        "KoppaJS keeps startup simple: import components, register them with names, then call the runtime.",
+        "In Minimal, index.html contains <code>&lt;app-view&gt;&lt;/app-view&gt;</code> and loads src/main.ts. The app-view template places <code>&lt;counter-component&gt;&lt;/counter-component&gt;</code> inside it. In Router, keep the page registrations and router setup in your generated entry file.",
         codeBlock(
           "main.ts",
           "ts",
@@ -650,7 +654,7 @@ export const documentationPages = [
         "inspect-flow",
         "Inspect The Flow",
         "The browser behavior can be traced straight from the files.",
-        "That direct traceability is part of the product philosophy, not an accidental side effect.",
+        "Click + twice, then − once. You should see the value move from 0 to 2 and back to 1.",
         join(
           list(
             [
@@ -694,14 +698,14 @@ export const documentationPages = [
       section(
         "dependencies",
         "Dependencies",
-        "Install only the packages the runtime actually needs.",
-        "The manual path is a good place to see the boundary between runtime and build time.",
+        "Separate the runtime from the build step.",
+        "Start with an existing Vite 7 or 8 project on Node.js 22.12.0 or later. Install Core for the browser and the plugin for Vite. Keep the existing Vite version and any TypeScript setup.",
         codeBlock(
           "Install commands",
           "bash",
           [
             "pnpm add @koppajs/koppajs-core",
-            "pnpm add -D @koppajs/koppajs-vite-plugin vite typescript",
+            "pnpm add -D @koppajs/koppajs-vite-plugin",
           ].join("\n"),
         ),
       ),
@@ -718,11 +722,7 @@ export const documentationPages = [
             'import koppaPlugin from "@koppajs/koppajs-vite-plugin";',
             "",
             "export default defineConfig({",
-            "  plugins: [",
-            "    koppaPlugin({",
-            '      tsconfigFile: "./tsconfig.json",',
-            "    }),",
-            "  ],",
+            "  plugins: [koppaPlugin()],",
             "});",
           ].join("\n"),
         ),
@@ -731,7 +731,7 @@ export const documentationPages = [
         "entry-html",
         "HTML And Bootstrap",
         "The page still mounts a normal custom element.",
-        "There is no hidden application container or compile-time root abstraction.",
+        "For a minimal page, create src/app-view.kpa, register it in src/main.ts and use its tag in index.html. If you already have a page, keep its existing markup and entry script.",
         join(
           cardGrid(
             2,
@@ -766,9 +766,14 @@ export const documentationPages = [
               ].join("\n"),
             ),
           ),
+          codeBlock(
+            "src/app-view.kpa",
+            "kpa",
+            "[template]\n  <h1>Hello, KoppaJS!</h1>\n[/template]",
+          ),
           callout(
-            "When to stop adding setup",
-            "If the app runs, renders one component, and you can explain every imported package, the setup layer is complete enough. Move on to concepts instead of accumulating infrastructure.",
+            "Check the result",
+            "Start Vite and open the local URL. If the heading is missing, check that the tag in index.html matches the name passed to Core.take().",
             true,
           ),
         ),
@@ -803,7 +808,7 @@ export const documentationPages = [
         "concept-map",
         "Map",
         "These topics form the runtime mental model.",
-        "You do not need hidden abstractions once the component contract, template syntax, and lifecycle rules are clear.",
+        "Start with the template and its state. Follow an event into a method, then identify the hook that runs after the DOM changes.",
         cardGrid(
           4,
           card(
@@ -854,9 +859,9 @@ export const documentationPages = [
               'import { Core } from "@koppajs/koppajs-core";',
               "",
               'import appView from "./app-view.kpa";',
-              'import storePlugin from "./store-plugin";',
+              'import counterComponent from "./counter-component.kpa";',
               "",
-              "Core.take(storePlugin);",
+              'Core.take(counterComponent, "counter-component");',
               'Core.take(appView, "app-view");',
               "Core();",
             ].join("\n"),
@@ -899,8 +904,8 @@ export const documentationPages = [
     description:
       "Understand the .kpa component file format, explicit registration, and why Components are the central building block of KoppaJS applications.",
     eyebrow: "Core Concepts",
-    headline: "Components are the central building block, not an afterthought.",
-    lead: "A .kpa component keeps structure, behavior, and styles inside one inspectable boundary. KoppaJS starts from that component model instead of layering it on top of unrelated runtime conventions.",
+    headline: "Define a component and register its tag.",
+    lead: "A .kpa file describes a reusable element. Each instance has its own state. The tag name comes from registration, not from the filename.",
     actions: [
       {
         label: "Templates",
@@ -939,7 +944,7 @@ export const documentationPages = [
               [
                 "Style",
                 `${ic("[css]")} / ${ic("[scss]")} / ${ic("[sass]")}`,
-                "Component-related CSS emitted into the final application bundle.",
+                "Styles for the component. Selectors are global, so qualify them with your tag or a class.",
               ],
             ],
           ),
@@ -957,8 +962,8 @@ export const documentationPages = [
               "[ts]",
               "  return {",
               "    props: {",
-              "      title: { type: String, required: true },",
-              '      message: { type: String, default: "Ready." },',
+              "      title: { type: 'string', required: true },",
+              "      message: { type: 'string', default: 'Ready.' },",
               "    },",
               "  };",
               "[/ts]",
@@ -1008,7 +1013,7 @@ export const documentationPages = [
       "Learn the KoppaJS template surface: interpolation, conditional branches, loops, refs, and direct event bindings.",
     eyebrow: "Core Concepts",
     headline: "Templates declare behavior close to the markup.",
-    lead: "KoppaJS templates are intentionally small. The goal is to read the DOM shape and the dynamic behavior from the same place without introducing a second hidden language.",
+    lead: "Use bindings for values and directives for conditions and loops. Interpolation can produce HTML. For untrusted plain text, set textContent on a dedicated element rather than interpolating raw values.",
     actions: [
       {
         label: "Reactivity",
@@ -1057,12 +1062,12 @@ export const documentationPages = [
             [
               "Loop",
               escapeHtml('loop="item in items"'),
-              "Iterate over arrays or iterable collections.",
+              "Iterate over array items or object values.",
             ],
             [
               "Tuple loop",
               escapeHtml('loop="[key, value] in entries"'),
-              "Iterate while exposing both key and value.",
+              "Read the key and value of each enumerable entry.",
             ],
             [
               "Ref",
@@ -1081,15 +1086,15 @@ export const documentationPages = [
         "examples",
         "Examples",
         "Most template behavior fits into small, local examples.",
-        "You should be able to predict how the runtime will treat each block from the markup alone.",
+        "Try these snippets inside a template with status set to active, items set to an array of names and settings set to { theme: 'dark' }.",
         cardGrid(
           2,
           codeBlock(
             "Conditional rendering",
             "kpa",
             [
-              '<p if="status === \\"active\\"">Active</p>',
-              '<p else-if="status === \\"pending\\"">Pending</p>',
+              `<p if="status === 'active'">Active</p>`,
+              `<p else-if="status === 'pending'">Pending</p>`,
               "<p else>Archived</p>",
             ].join("\n"),
           ),
@@ -1142,7 +1147,7 @@ export const documentationPages = [
       "See how KoppaJS state updates trigger rendering, how update paths are tracked, and when watchList should be used deliberately.",
     eyebrow: "Core Concepts",
     headline: "State changes are visible, direct, and intentionally ordinary.",
-    lead: "KoppaJS uses a reactive component model, but it does not ask you to learn a second state language. Mutate component state directly and let the runtime coordinate DOM updates.",
+    lead: "Change state directly in a method. Core batches notifications, so several changes can lead to one render. Read the updated DOM in the updated hook, not immediately after the assignment.",
     actions: [
       {
         label: "Lifecycle",
@@ -1205,7 +1210,7 @@ export const documentationPages = [
           ),
           callout(
             "Rule of thumb",
-            "If you cannot explain why a path belongs in watchList, remove the filter and keep the update behavior obvious.",
+            "The filter matches path prefixes. Changing filters.status triggers an update because filters is listed. Changing auditTrail alone does not. Leave watchList out if the template reads all three fields.",
             true,
           ),
         ),
@@ -1266,10 +1271,12 @@ export const documentationPages = [
           [
             "[template]",
             '  <button type="button" onClick="save">Save</button>',
+            '  <p if="isSaving">Saving…</p>',
             "[/template]",
             "",
             "[ts]",
             "  return {",
+            "    state: { isSaving: false },",
             "    methods: {",
             "      save() {",
             "        this.isSaving = true;",
@@ -1291,6 +1298,7 @@ export const documentationPages = [
             "ts",
             [
               "return {",
+              "  state: { isOpen: true },",
               "  events: [",
               '    ["keydown", "window", function handleEscape(event) {',
               '      if (event.key === "Escape") {',
@@ -1322,19 +1330,36 @@ export const documentationPages = [
         "custom-events",
         "Custom Events",
         "Send component-level signals upward when a parent needs to react.",
-        "Custom events are useful when a child component should remain reusable and not reach into parent state directly.",
-        codeBlock(
-          "Emit upward",
-          "ts",
-          [
-            "return {",
-            "  methods: {",
-            "    submitSelection() {",
-            '      $emit("confirm", { id: this.selectedId });',
-            "    },",
-            "  },",
-            "};",
-          ].join("\n"),
+        "The child calls $emit with a name and a payload. Core calls matching onConfirm methods on ancestor components. This is not a DOM CustomEvent.",
+        join(
+          codeBlock(
+            "Child controller",
+            "ts",
+            [
+              "return {",
+              "  state: { selectedId: 1 },",
+              "  methods: {",
+              "    submitSelection() {",
+              '      $emit("confirm", { id: this.selectedId });',
+              "    },",
+              "  },",
+              "};",
+            ].join("\n"),
+          ),
+          codeBlock(
+            "Parent controller",
+            "ts",
+            [
+              "return {",
+              "  state: { confirmedId: 0 },",
+              "  methods: {",
+              "    onConfirm(payload: { id: number }) {",
+              "      this.confirmedId = payload.id;",
+              "    },",
+              "  },",
+              "};",
+            ].join("\n"),
+          ),
         ),
       ),
     ),
@@ -1371,10 +1396,10 @@ export const documentationPages = [
           [
             "return {",
             "  props: {",
-            "    title: { type: String, required: true },",
-            '    status: { type: String, default: "idle" },',
-            "    count: { type: Number, default: 0 },",
-            "    showActions: { type: Boolean, default: false },",
+            "    title: { type: 'string', required: true },",
+            "    status: { type: 'string', default: 'idle' },",
+            "    count: { type: 'number', default: 0 },",
+            "    showActions: { type: 'boolean', default: false },",
             "  },",
             "};",
           ].join("\n"),
@@ -1390,7 +1415,7 @@ export const documentationPages = [
           [
             [
               ic("type"),
-              "Expected JavaScript constructor such as String, Number, Boolean, Array, Object, or Function.",
+              "Expected runtime type name, such as string, number or boolean.",
             ],
             [
               ic("required"),
@@ -1449,25 +1474,34 @@ export const documentationPages = [
         "named-slots",
         "Named Slots",
         "Use slots when structure is stable but content varies.",
-        "A component can own layout while callers still provide the content for well-defined regions.",
-        codeBlock(
-          "Layout shell with slots",
-          "kpa",
-          [
-            "[template]",
-            '  <section class="page-frame">',
-            '    <header><slot name="header"></slot></header>',
-            "    <main><slot></slot></main>",
-            '    <footer><slot name="footer"></slot></footer>',
-            "  </section>",
-            "[/template]",
-            "",
-            "<page-frame>",
-            '  <h1 slot="header">Project status</h1>',
-            "  <p>Everything visible here is consumer-provided content.</p>",
-            '  <small slot="footer">Updated every release.</small>',
-            "</page-frame>",
-          ].join("\n"),
+        "Register both modules with Core.take() as page-frame and app-view before calling Core(). Place the app-view tag in your page. The caller supplies the header, body and footer.",
+        join(
+          codeBlock(
+            "page-frame.kpa",
+            "kpa",
+            [
+              "[template]",
+              '  <section class="page-frame">',
+              '    <header><slot name="header"></slot></header>',
+              "    <main><slot></slot></main>",
+              '    <footer><slot name="footer"></slot></footer>',
+              "  </section>",
+              "[/template]",
+            ].join("\n"),
+          ),
+          codeBlock(
+            "app-view.kpa",
+            "kpa",
+            [
+              "[template]",
+              "<page-frame>",
+              '  <h1 slot="header">Project status</h1>',
+              "  <p>Everything visible here is consumer-provided content.</p>",
+              '  <small slot="footer">Updated every release.</small>',
+              "</page-frame>",
+              "[/template]",
+            ].join("\n"),
+          ),
         ),
       ),
       section(
@@ -1476,7 +1510,7 @@ export const documentationPages = [
         "Slots are best for composition, not for hiding application logic.",
         "If the component needs to decide how content is generated, props and state are usually the clearer contract. If it only needs to place consumer-owned content into known regions, slots are a good fit.",
         list([
-          "Page frames and documentation shells.",
+          "Page layouts with a shared header and footer.",
           "Cards with optional header or footer regions.",
           "Toolbars or action bars where the shell owns spacing and semantics but not every button.",
         ]),
@@ -1502,8 +1536,8 @@ export const documentationPages = [
               "Too many slot names turn a simple layout shell into an undocumented layout DSL.",
             ],
             [
-              "Fallback content should be safe and literal.",
-              "Defaults can clarify empty states, but they should not hide application branching or business decisions.",
+              "Supply empty states in the caller.",
+              "The caller knows whether data is still loading or a result is empty.",
             ],
           ],
         ),
@@ -1533,8 +1567,8 @@ export const documentationPages = [
       section(
         "hook-order",
         "Order",
-        "The runtime hook sequence is stable and should stay unsurprising.",
-        "That predictability is part of what makes the framework maintainable in long-lived projects.",
+        "Which hooks run on each render?",
+        "Processing happens on the initial render and on updates. Mount hooks run only on the first successful mount.",
         join(
           table(
             ["Hook", "When", "Typical use"],
@@ -1543,6 +1577,11 @@ export const documentationPages = [
                 ic("created"),
                 "After script evaluation, before first mount.",
                 "Prepare local state or read services.",
+              ],
+              [
+                ic("processed"),
+                "After template processing, before the DOM commit.",
+                "Inspect the processed render before mounting or updating.",
               ],
               [
                 ic("beforeMount"),
@@ -1555,13 +1594,8 @@ export const documentationPages = [
                 "Focus management, measurement, or browser APIs.",
               ],
               [
-                ic("processed"),
-                "After template processing on each render.",
-                "Observe post-processing behavior when needed.",
-              ],
-              [
                 ic("beforeUpdate"),
-                "Before rerendering during an update.",
+                "After processing, before updating the DOM.",
                 "Compare state or prepare imperative work.",
               ],
               [
@@ -1571,7 +1605,7 @@ export const documentationPages = [
               ],
               [
                 ic("beforeDestroy"),
-                "Before the component is removed.",
+                "At teardown after the element disconnects.",
                 "Tear down timers and listeners.",
               ],
               [
@@ -1585,11 +1619,9 @@ export const documentationPages = [
             "Lifecycle sequence",
             "text",
             [
-              "created -> beforeMount -> [processed] -> mounted",
-              "             ↓",
-              "     beforeUpdate -> [processed] -> updated",
-              "             ↓",
-              "     beforeDestroy -> destroyed",
+              "Mount: created -> processed -> beforeMount -> mounted",
+              "Update: processed -> beforeUpdate -> updated",
+              "Disconnect: beforeDestroy -> destroyed",
             ].join("\n"),
           ),
         ),
@@ -1627,8 +1659,8 @@ export const documentationPages = [
     description:
       "Integrate @koppajs/koppajs-router with explicit route definitions, metadata, and application-owned component tags.",
     eyebrow: "Routing",
-    headline: "Routing is a separate package with a narrow contract.",
-    lead: "The router owns path normalization, matching, redirects, browser history, active-link state, and outlet rendering. The application still owns route metadata and component registration.",
+    headline: "Give each page its own URL.",
+    lead: "Add @koppajs/koppajs-router when users need links to individual views, Back and Forward navigation or redirects. The Router starter already includes it. Your app supplies the page components and metadata.",
     actions: [
       { label: "Tooling", path: "/tooling", variant: "primary" },
       { label: "Architecture", path: "/architecture" },
@@ -1644,10 +1676,10 @@ export const documentationPages = [
       section(
         "route-definitions",
         "Routes",
-        "Every final route should be explicit about metadata and rendering.",
-        "The router expects the application to define title, description, and componentTag for renderable routes. That keeps ownership clear and avoids hidden content conventions.",
+        "Map a URL to a registered element.",
+        "Give each page a title, description and componentTag. A redirect points to another route instead. Here /start redirects to Home and unknown paths use the fallback.",
         codeBlock(
-          "Route definitions",
+          "src/app-routes.ts",
           "ts",
           [
             'import { type RouteDefinition } from "@koppajs/koppajs-router";',
@@ -1661,8 +1693,8 @@ export const documentationPages = [
             '    componentTag: "home-page",',
             "  },",
             "  {",
-            '    path: "/docs",',
-            '    name: "docs",',
+            '    path: "/start",',
+            '    name: "start",',
             '    redirectTo: { name: "home" },',
             "  },",
             "  {",
@@ -1679,14 +1711,21 @@ export const documentationPages = [
       section(
         "router-bootstrap",
         "Bootstrap",
-        "The router needs an outlet, a route table, and a root.",
-        "All application-owned page components must still be registered with KoppaJS before the router tries to render them.",
+        "Start the router when the outlet exists.",
+        `This example uses a static ${ic('<main id="app-outlet"></main>')} in index.html and two page modules in src/pages. If a shell component renders the outlet, wait for the shell to mount before querying it. The Router starter already handles this.`,
         codeBlock(
-          "Router initialization",
+          "src/main.ts",
           "ts",
           [
-            'import { whenComponentTreeReady } from "@koppajs/koppajs-core";',
+            'import { Core, whenComponentTreeReady } from "@koppajs/koppajs-core";',
             'import { KoppajsRouter } from "@koppajs/koppajs-router";',
+            'import { routes } from "./app-routes";',
+            'import home from "./pages/home-page.kpa";',
+            'import fallback from "./pages/not-found-page.kpa";',
+            "",
+            'Core.take(home, "home-page");',
+            'Core.take(fallback, "not-found-page");',
+            "Core();",
             "",
             'const outlet = document.querySelector<HTMLElement>("#app-outlet");',
             "",
@@ -1698,7 +1737,6 @@ export const documentationPages = [
             "  routes,",
             "  outlet,",
             "  root: document,",
-            "  basePath: import.meta.env.BASE_URL,",
             '  scrollBehavior: "auto",',
             "  presentation: { waitUntilReady: whenComponentTreeReady },",
             "});",
@@ -1711,11 +1749,11 @@ export const documentationPages = [
         "route-presentation",
         "Route presentation",
         "Keep the previous page visible while the next one mounts.",
-        `Router 0.2.0 accepts an optional ${ic("presentation.waitUntilReady")} adapter. Pass the ${docLink("/api", "Core 3.1.0 readiness helper")} directly so it receives the new route element and an abort signal. Without this option the router replaces the outlet synchronously.`,
+        `Since 0.2.0, Router accepts an optional ${ic("presentation.waitUntilReady")} adapter. Pass the ${docLink("/api", "Core 3.1.0 readiness helper")} directly so it receives the new route element and an abort signal. Without this option the router replaces the outlet synchronously.`,
         list([
           "The URL changes first. Both pages can be connected in the outlet, so scope DOM queries to the route element.",
           "Once the new tree is ready, the router reveals it, updates metadata and emits the route-change event. After hooks and scrolling also follow successful presentation.",
-          `A rejection or timeout keeps the previous page visible without rolling back the URL. Use ${ic("presentation.timeoutMs")} to set a deadline and ${ic("presentation.onError")} to offer a retry.`,
+          `A rejection or timeout (15 seconds by default) keeps the previous page visible without rolling back the URL. Navigating to the same URL retries the request. Use ${ic("presentation.timeoutMs")} to set a deadline and ${ic("presentation.onError")} to offer a retry.`,
           `A newer navigation or ${ic("router.destroy()")} aborts the pending wait without calling the error handler.`,
         ]),
       ),
@@ -1723,7 +1761,7 @@ export const documentationPages = [
         "behavior",
         "Behavior",
         "The router owns navigation mechanics, not page semantics.",
-        "This split is important when you embed the documentation app inside the website: the docs package provides docs routes and metadata, while the website decides where those routes sit in its own shell.",
+        "For a task list, your app decides what /tasks displays. Router matches the URL, renders the registered element and applies the title and description. If the app lives under a subpath, set basePath and use router.hrefFor() for browser links.",
         table(
           ["Concern", "Owned by router", "Owned by app"],
           [
@@ -1746,10 +1784,10 @@ export const documentationPages = [
     name: "documentation-tooling",
     label: "Tooling",
     description:
-      "Configure the Vite plugin, TypeScript, and repository quality workflow around KoppaJS while keeping build-time behavior explicit.",
+      "Compile .kpa files with Vite, check TypeScript and run component diagnostics in your editor or CI.",
     eyebrow: "Tooling",
-    headline: "Build-time work should not masquerade as runtime magic.",
-    lead: "The official tooling story is intentionally small: Vite, the KoppaJS Vite plugin, TypeScript, and ordinary repository checks around linting, tests, and production builds.",
+    headline: "Build and check your components.",
+    lead: "The Vite plugin builds the modules your app imports. Developer tools such as kpa-check and the VS Code extension inspect your source without becoming part of the running app.",
     actions: [
       { label: "Examples", path: "/examples", variant: "primary" },
       { label: "API", path: "/api" },
@@ -1757,7 +1795,7 @@ export const documentationPages = [
     toc: [
       { id: "vite-plugin", label: "Vite plugin" },
       { id: "type-checking", label: "Type checking" },
-      { id: "repository-baseline", label: "Repository baseline" },
+      { id: "repository-baseline", label: "Component checks" },
       { id: "quality-gates", label: "Quality gates" },
     ],
     navOrder: 50,
@@ -1765,8 +1803,8 @@ export const documentationPages = [
       section(
         "vite-plugin",
         "Vite Plugin",
-        "The plugin transforms .kpa files into the runtime contract.",
-        "It does not perform runtime work. That split is central to KoppaJS: what can be resolved during the build should be visible in the build pipeline instead of hidden inside browser execution.",
+        "Import .kpa files through Vite.",
+        "The plugin transforms templates, scripts and styles in development and production. It does not register tags, run controllers or check the types inside your templates.",
         codeBlock(
           "vite.config.mjs",
           "ts",
@@ -1775,11 +1813,7 @@ export const documentationPages = [
             'import koppaPlugin from "@koppajs/koppajs-vite-plugin";',
             "",
             "export default defineConfig({",
-            "  plugins: [",
-            "    koppaPlugin({",
-            '      tsconfigFile: "./tsconfig.json",',
-            "    }),",
-            "  ],",
+            "  plugins: [koppaPlugin()],",
             "});",
           ].join("\n"),
         ),
@@ -1787,8 +1821,8 @@ export const documentationPages = [
       section(
         "type-checking",
         "Typing",
-        "TypeScript belongs in the normal repository workflow.",
-        "Use a regular tsconfig and a regular typecheck script. There is no separate framework-specific compiler command that should replace basic repository hygiene.",
+        "What does each check cover?",
+        "Both starters run tsc --noEmit before vite build. TypeScript checks your .ts files and the declared shape of .kpa imports, not the contents of .kpa files. The test tools below are optional and require separate setup.",
         table(
           ["Check", "Suggested command", "Purpose"],
           [
@@ -1813,34 +1847,31 @@ export const documentationPages = [
       ),
       section(
         "repository-baseline",
-        "Repository Baseline",
-        "KoppaJS should fit into an ordinary frontend repository contract.",
-        "The build layer is easier to trust when the package manifest and repository scripts describe the workflow directly.",
-        codeBlock(
-          "package.json scripts",
-          "json",
-          [
-            "{",
-            '  "scripts": {',
-            '    "dev": "vite",',
-            '    "typecheck": "tsc --noEmit",',
-            '    "build": "npm run typecheck && vite build",',
-            '    "test": "vitest run",',
-            '    "preview": "vite preview"',
-            "  }",
-            "}",
-          ].join("\n"),
+        "Component checks",
+        "Check .kpa files from your terminal.",
+        "Install kpa-check as a development dependency. Run it against src locally or in a CI job. Add --json for machine-readable diagnostics.",
+        join(
+          codeBlock(
+            "Install and run kpa-check",
+            "bash",
+            "npm install --save-dev @koppajs/koppajs-kpa-check\nnpx kpa-check src",
+          ),
+          callout(
+            "In VS Code",
+            `Use the VS Code extension for feedback while editing. You do not need to install Language Core or Language Server in your app. See ${docLink("/packages", "Developer tools and integrations")} for the repositories.`,
+          ),
         ),
       ),
       section(
         "quality-gates",
-        "Quality Gates",
-        "Production readiness is a repository behavior, not just a UI outcome.",
-        "The KoppaJS ecosystem treats versioning, CI, and deterministic builds as part of the trust surface around the product.",
-        callout(
-          "Suggested baseline",
-          "Run formatting checks, linting, typechecking, unit tests, and a production build in CI. Use browser tests where navigation or deep-link behavior matters.",
-        ),
+        "Quality gates",
+        "Check the built app in a browser.",
+        "Diagnostics cannot tell you whether the right control receives focus, a link works after a reload or a counter updates exactly once.",
+        list([
+          "Run npm run build and then npm run serve in a starter project.",
+          "Open the preview URL and activate the counter with the keyboard. In a routed app, also test deep links, Back and an unknown URL.",
+          "Automate these checks with a browser test when you add a test runner to your project.",
+        ]),
       ),
     ),
   },
@@ -1851,8 +1882,8 @@ export const documentationPages = [
     description:
       "Study practical KoppaJS examples ranging from small patterns to a route-based application shell and todo-style composition.",
     eyebrow: "Examples",
-    headline: "Examples should show composition, not just syntax fragments.",
-    lead: "Small snippets are useful, but you also need examples that show how components, routes, and repository structure fit together once the app stops being a toy.",
+    headline: "From a task list to a routed app.",
+    lead: "Start with one component and give it a page when you need a shareable URL. If your app already uses UI5 Web Components, register the adapter independently of routing.",
     actions: [
       { label: "Packages", path: "/packages", variant: "primary" },
       { label: "Migration", path: "/migration" },
@@ -1861,39 +1892,44 @@ export const documentationPages = [
       { id: "small-patterns", label: "Small patterns" },
       { id: "app-shape", label: "Application shape" },
       { id: "reference-scenarios", label: "Reference scenarios" },
-      { id: "what-to-copy", label: "What to copy" },
+      { id: "what-to-copy", label: "UI5 adapter" },
     ],
     navOrder: 60,
     bodyHtml: join(
       section(
         "small-patterns",
         "Patterns",
-        "Start with a focused pattern before scaling the app shape.",
-        "You should be able to isolate a UI concern, prove the runtime behavior, and then combine those small pieces in a route shell.",
-        cardGrid(
-          3,
-          card(
-            "Counter",
-            "A first example for state mutation and direct template-bound events.",
-            "Example",
-          ),
-          card(
-            "Conditional panel",
-            "Shows conditional rendering and explicit branch ownership.",
-            "Example",
-          ),
-          card(
-            "Todo list",
-            "Demonstrates loops, local state, child composition, and event flow.",
-            "Example",
-          ),
+        "Show or hide a list of tasks.",
+        `Replace the Minimal starter’s ${ic("src/app-view.kpa")} with this component. The button changes local state. The conditional list renders one item per task.`,
+        codeBlock(
+          "src/app-view.kpa",
+          "kpa",
+          [
+            "[template]",
+            '  <button type="button" onClick="toggle">Toggle tasks</button>',
+            '  <ul if="visible">',
+            '    <li loop="task in tasks">{{ task }}</li>',
+            "  </ul>",
+            "[/template]",
+            "",
+            "[ts]",
+            "  return {",
+            '    state: { visible: true, tasks: ["Review", "Publish"] },',
+            "    methods: {",
+            "      toggle() {",
+            "        this.visible = !this.visible;",
+            "      },",
+            "    },",
+            "  };",
+            "[/ts]",
+          ].join("\n"),
         ),
       ),
       section(
         "app-shape",
         "Application Shape",
-        "A real app usually needs more than a single root component.",
-        "The point is not to create framework ceremony. The point is to make the growth path from a component demo to a maintainable route shell explicit.",
+        "Give the task list a permanent link.",
+        "This is one possible layout, not the generated starter tree. Move the list into todo-list.kpa, register it as todo-list and render that tag in tasks-page.kpa. Register the page as tasks-page before calling Core().",
         codeBlock(
           "Route-based app structure",
           "text",
@@ -1915,39 +1951,58 @@ export const documentationPages = [
       section(
         "reference-scenarios",
         "Reference Scenarios",
-        "The right example depends on what boundary you are trying to prove.",
-        "Examples are most useful when they match the level of architecture you need to make a decision about.",
-        table(
-          ["Scenario", "What to prove", "Typical packages"],
-          [
+        "Connect the route and the link.",
+        `Add this record to the ${docLink("/routing", "route table")} before the fallback. Place the link in your shell outside the outlet. This example assumes the app is served at /.`,
+        join(
+          codeBlock(
+            "Route record",
+            "ts",
             [
-              "Single-surface component app",
-              "Component registration, local state, events, and explicit bootstrap.",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-vite-plugin")}`,
-            ],
-            [
-              "Route-based application shell",
-              "Route ownership, fallback behavior, metadata, and outlet rendering.",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-router")} + ${ic("@koppajs/koppajs-vite-plugin")}`,
-            ],
-            [
-              "Public product with integrated docs",
-              "Website/docs boundaries, shared navigation, and embeddable documentation rendering.",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-router")} + ${ic("@koppajs/koppajs-vite-plugin")} + ${ic("koppajs-documentation")}`,
-            ],
-          ],
+              "{",
+              '  path: "/tasks",',
+              '  title: "Tasks",',
+              '  description: "Open tasks",',
+              '  componentTag: "tasks-page",',
+              "}",
+            ].join("\n"),
+          ),
+          codeBlock(
+            "Shell link",
+            "html",
+            '<a href="/tasks" data-route="/tasks">Tasks</a>',
+          ),
+          callout(
+            "Test the link",
+            "Open Tasks, hide the list and navigate back. Then load /tasks directly. Configure your server to serve index.html at that path.",
+          ),
         ),
       ),
       section(
         "what-to-copy",
-        "What To Copy",
-        "Copy patterns, not entire applications.",
-        "The right lesson from an example is usually the boundary: where a route table lives, how a component communicates, or how a package is introduced. Avoid inheriting structure that your app does not need yet.",
-        list([
-          "Copy the explicit bootstrap shape.",
-          "Copy component communication patterns that fit your ownership boundaries.",
-          "Copy route metadata discipline once navigation becomes part of the app surface.",
-        ]),
+        "UI5 adapter",
+        "Use UI5 controls with or without Router.",
+        `Add ${ic("@koppajs/koppajs-ui5")} to the Minimal starter and register the adapter before boot. Keep your existing component registrations. This example loads the main UI5 controls.`,
+        join(
+          codeBlock(
+            "src/main.ts",
+            "ts",
+            [
+              'import { Core } from "@koppajs/koppajs-core";',
+              'import { createKoppajsUi5Module } from "@koppajs/koppajs-ui5";',
+              'import appView from "./app-view.kpa";',
+              'import counter from "./counter-component.kpa";',
+              "",
+              'Core.take(createKoppajsUi5Module({ packages: ["main"] }));',
+              'Core.take(appView, "app-view");',
+              'Core.take(counter, "counter-component");',
+              "Core();",
+            ].join("\n"),
+          ),
+          callout(
+            "Use the native tag",
+            `In the task example, change the button tag to ${ic("ui5-button")} and keep ${ic('onClick="toggle"')} for the click. For UI5-specific custom events use the adapter’s ${ic("onUi5...")} convention.`,
+          ),
+        ),
       ),
     ),
   },
@@ -1976,8 +2031,8 @@ export const documentationPages = [
       section(
         "core-api",
         "Core API",
-        "The runtime bootstrap surface stays intentionally small.",
-        "This is a feature, not a lack of ambition. Fewer top-level primitives mean fewer hidden rules.",
+        "Register components before starting Core.",
+        "Call Core() once after registration. It starts the runtime but does not return a promise for the entire component tree.",
         table(
           ["API", "Purpose"],
           [
@@ -2008,12 +2063,18 @@ export const documentationPages = [
             [
               'import { whenComponentTreeReady } from "@koppajs/koppajs-core";',
               "",
-              "outlet.append(routeRoot);",
-              "await whenComponentTreeReady(routeRoot, navigationSignal);",
+              "export async function mountView(",
+              "  outlet: HTMLElement,",
+              "  routeRoot: HTMLElement,",
+              "  navigationSignal?: AbortSignal,",
+              ") {",
+              "  outlet.append(routeRoot);",
+              "  await whenComponentTreeReady(routeRoot, navigationSignal);",
+              "}",
             ].join("\n"),
           ),
           list([
-            "Initialization or first-render failures, disconnection and abort reject the promise.",
+            "Fatal initialization or first-render failures, disconnection and abort reject the promise. Handled lifecycle errors do not. Aborting stops the wait, not component initialization.",
             "Unknown elements and non-Core wrappers do not block readiness. Shadow trees, later updates and browser paint are outside this wait.",
             `For routed views, let the ${docLink("/routing", "router")} manage cancellation and when the page becomes visible.`,
           ]),
@@ -2032,14 +2093,17 @@ export const documentationPages = [
               ic("methods"),
               "Template-callable methods and controller helpers.",
             ],
-            [ic("props"), "Typed external inputs to the component."],
+            [
+              ic("props"),
+              "Component inputs with optional runtime checks and defaults.",
+            ],
             [
               ic("events"),
               "Explicit listener tuples for refs, selectors, window, or other targets.",
             ],
             [
               ic("watchList"),
-              "Optional list of state paths that should trigger updates.",
+              "Optional path prefixes that select which state changes trigger a render.",
             ],
             [
               ic("created / mounted / updated / beforeDestroy / ..."),
@@ -2059,7 +2123,7 @@ export const documentationPages = [
             [
               "Interpolation",
               escapeHtml("{{ value }}"),
-              "Render expression output.",
+              "Render expression output. This can produce HTML. Use textContent for untrusted plain text.",
             ],
             [
               "Dynamic attribute",
@@ -2092,7 +2156,7 @@ export const documentationPages = [
       section(
         "limitations",
         "Known Limitations",
-        "The product stays more trustworthy when limits are documented plainly.",
+        "Which constraints affect your implementation?",
         "These are practical constraints you should factor into production design decisions.",
         table(
           ["Constraint", "Implication", "Workaround"],
@@ -2113,9 +2177,9 @@ export const documentationPages = [
               "Use tags such as app-view or status-card.",
             ],
             [
-              "Deeply nested mutations may need deliberate structure",
-              "Opaque mutation patterns are harder to reason about.",
-              "Prefer clear parent reassignment or focused component boundaries.",
+              "Nested array items",
+              "Changing a field inside an item may not trigger a render. Replacing the whole array gives its items new identities.",
+              `Replace the changed item: ${ic("this.items[i] = { ...this.items[i], done: true }")}.`,
             ],
           ],
         ),
@@ -2127,88 +2191,83 @@ export const documentationPages = [
     name: "documentation-packages",
     label: "Packages",
     description:
-      "See how the official KoppaJS packages divide technical responsibilities across runtime, routing, build tooling, and documentation.",
+      "Choose the framework packages for your application, find developer tools and explore the projects behind the guides and website.",
     eyebrow: "Packages",
-    headline:
-      "The ecosystem is small enough that every package boundary matters.",
-    lead: "The ecosystem page explains the product capability. This page documents the technical package boundaries that keep the runtime, router, build layer, and documentation system separate on purpose.",
+    headline: "Choose the packages your application needs.",
+    lead: "Start with Core and the Vite plugin for .kpa components. Add Router for views with their own URLs or the UI5 adapter for UI5 Web Components. Neither extension requires the other.",
     actions: [
-      { label: "Architecture", path: "/architecture", variant: "primary" },
-      { label: "FAQ", path: "/faq" },
+      {
+        label: "Manual Setup",
+        path: "/getting-started/manual-setup",
+        variant: "primary",
+      },
+      { label: "Architecture", path: "/architecture" },
     ],
     toc: [
-      { id: "official-packages", label: "Official packages" },
-      { id: "combinations", label: "Package combinations" },
-      { id: "selection", label: "How to choose" },
+      { id: "official-packages", label: "Framework Packages" },
+      { id: "combinations", label: "Starter choices" },
+      { id: "selection", label: "Developer Tools" },
+      { id: "supporting-projects", label: "Supporting Projects" },
     ],
     navOrder: 80,
     bodyHtml: join(
       section(
         "official-packages",
-        "Official Packages",
-        "Each package owns one main responsibility.",
-        "That narrowness is what makes the whole system easier to reason about and safer to evolve independently.",
-        join(
-          cardGrid(
-            2,
-            ...ecosystemPackages.map((item) =>
-              card(
-                item.name,
-                item.summary,
-                item.role,
-                item.installCommand
-                  ? `<p class="koppa-text-muted">${ic(item.installCommand)}</p><p>${docLink(item.docsPath, "Read the docs page")}</p>`
-                  : `<p>${docLink(item.docsPath, "Read the docs page")}</p>`,
-              ),
-            ),
-          ),
-          table(
-            ["Package", "Role", "Responsibilities"],
-            ecosystemPackages.map((item) => [
-              ic(item.name),
+        "Framework Packages",
+        "What builds and runs your app?",
+        "Core runs in the browser. The Vite plugin is a development dependency because it compiles your components before the browser loads them.",
+        cardGrid(
+          2,
+          ...framework.map((item) =>
+            card(
+              item.name,
+              item.summary,
               item.role,
-              item.responsibilities.join("<br />"),
-            ]),
+              `<p>${ic(item.installCommand)}</p><p>${docLink(item.docsPath, item.name + " guide")} · ${repositoryLink(item)}</p>`,
+            ),
           ),
         ),
       ),
       section(
         "combinations",
-        "Package Combinations",
-        "The dependency graph should match the product boundary, not future ambition.",
-        "A clean package story makes it easier to understand why code exists and which contracts must stay stable.",
-        table(
-          ["Application boundary", "Recommended packages", "Why"],
-          [
-            [
-              "Single browser surface",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-vite-plugin")}`,
-              "Enough to register components and transform .kpa files without introducing routing concerns.",
-            ],
-            [
-              "Route-based product",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-router")} + ${ic("@koppajs/koppajs-vite-plugin")}`,
-              "Adds deterministic navigation, deep links, redirects, and outlet rendering when they are real requirements.",
-            ],
-            [
-              "Website with integrated documentation",
-              `${ic("@koppajs/koppajs-core")} + ${ic("@koppajs/koppajs-router")} + ${ic("@koppajs/koppajs-vite-plugin")} + ${ic("koppajs-documentation")}`,
-              "Keeps docs routing, metadata, and navigation in the documentation package instead of reimplementing them in the website.",
-            ],
-          ],
-        ),
+        "Starter choices",
+        "What does each starter include?",
+        `Run ${ic("npm create koppajs my-app")} and choose a template. You can also add Router later without creating another project.`,
+        list([
+          `<strong>Minimal:</strong> Core and the Vite plugin. Start here for a widget or a single view.`,
+          `<strong>Router:</strong> the same two packages plus Router, a second page and a fallback for unknown URLs.`,
+          `For UI5 controls, add the adapter separately to either starter. See the ${docLink("/examples", "UI5 example")} for registration.`,
+        ]),
       ),
       section(
         "selection",
-        "Choosing Packages",
-        "Introduce packages when the application boundary demands them.",
-        "A production app should be explicit about why each package exists in the dependency graph and which runtime or build responsibility it adds.",
-        list([
-          `Use ${ic("@koppajs/koppajs-core")} for every KoppaJS app.`,
-          `Add ${ic("@koppajs/koppajs-router")} once route ownership, redirects, or deep links are real product requirements.`,
-          `Keep ${ic("@koppajs/koppajs-vite-plugin")} as the only package responsible for .kpa transformation.`,
-          `Treat ${ic("koppajs-documentation")} as the shared explanation layer for the public site and standalone docs app.`,
-        ]),
+        "Developer Tools",
+        "What helps you write and check components?",
+        `The generator creates files once. The CLI and editor help you work on them. None runs in the browser. See ${docLink("/tooling", "Tooling")} for checks you can run in CI.`,
+        join(
+          list(
+            developerTools
+              .filter((item) => item.usage === "workflow")
+              .map((item) => `${item.summary} ${repositoryLink(item)}`),
+          ),
+          callout(
+            "Building an editor integration?",
+            developerTools
+              .filter((item) => item.usage === "infrastructure")
+              .map((item) => `${repositoryLink(item)}: ${item.summary}`)
+              .join(" "),
+            true,
+          ),
+        ),
+      ),
+      section(
+        "supporting-projects",
+        "Supporting Projects",
+        "Where can you learn or contribute?",
+        "These projects explain KoppaJS. You can read or contribute to them without adding anything to your app.",
+        list(
+          resources.map((item) => `${repositoryLink(item)}: ${item.summary}`),
+        ),
       ),
     ),
   },
@@ -2217,98 +2276,81 @@ export const documentationPages = [
     name: "documentation-architecture",
     label: "Architecture",
     description:
-      "Understand the intentional architecture behind KoppaJS: runtime boundaries, build-time transformation, contracts, and modular package ownership.",
+      "Follow a .kpa component from Vite transformation to custom element registration, lifecycle hooks and reactive DOM updates.",
     eyebrow: "Architecture",
-    headline: "Intentional architecture means every layer has a job.",
-    lead: "KoppaJS keeps product benefits like clarity, performance, and modularity grounded in technical boundaries: Components own UI units, Core owns runtime behavior, tooling owns build transformation, and packages communicate through explicit contracts.",
+    headline: "How a .kpa file becomes a live element.",
+    lead: "A counter starts as a template and a method. Vite turns the file into a module. Your app gives it a tag, and Core connects each instance to the DOM.",
     actions: [
       { label: "FAQ", path: "/faq", variant: "primary" },
       { label: "Migration", path: "/migration" },
     ],
     toc: [
-      { id: "layers", label: "System layers" },
-      { id: "runtime-build-time", label: "Runtime and build-time" },
-      { id: "contracts", label: "Contracts" },
+      { id: "layers", label: "From source to DOM" },
+      { id: "runtime-build-time", label: "Build and runtime" },
+      { id: "contracts", label: "Component instances" },
     ],
     navOrder: 90,
     bodyHtml: join(
       section(
         "layers",
-        "Layers",
-        "The system is easier to evolve when each layer owns one concern.",
-        "The public website introduces KoppaJS as a product. The documentation explains how each technical layer supports that product promise without pushing every responsibility into the core.",
-        cardGrid(
-          4,
-          card(
-            "Core",
-            "Owns component registration, runtime boot, lifecycle, and reactive rendering.",
-            "Runtime",
-          ),
-          card(
-            "Router",
-            "Owns path matching, navigation, active-link state, redirects, and outlet rendering.",
-            "Navigation",
-          ),
-          card(
-            "Vite Plugin",
-            "Owns .kpa transformation before the application reaches the browser.",
-            "Build",
-          ),
-          card(
-            "Documentation",
-            "Owns technical explanation, examples, route metadata, and the embeddable docs surface.",
-            "Product surface",
-          ),
+        "From source to DOM",
+        "Follow the counter through its first click.",
+        `Open the ${docLink("/getting-started/first-component", "counter example")} and follow the same tag from the entry module to the page.`,
+        list(
+          [
+            `The Vite plugin extracts the template, transforms the script and processes any styles in ${ic("counter-component.kpa")} when you import it.`,
+            `${ic('Core.take(counterComponent, "counter-component")')} associates the module with a tag. ${ic("Core()")} defines the registered custom elements.`,
+            `When the element connects, Core creates its state, processes the template, binds events and commits the initial DOM. Use ${ic("mounted")} to access that DOM.`,
+            `Clicking + calls ${ic("increment()")}. Core batches state notifications, evaluates the template again and reconciles the result with the existing nodes. The count changes without replacing the button.`,
+          ],
+          true,
         ),
       ),
       section(
         "runtime-build-time",
-        "Runtime And Build-Time",
-        "KoppaJS separates what runs in the browser from what can be resolved before it.",
-        "That separation is the technical version of the product promise: less runtime overhead, fewer hidden behaviors, and clearer responsibility for each package.",
+        "Build and runtime",
+        "Where should you look when something fails?",
+        "An import failure happens before the browser can mount a component. A missing registration or event handler is a runtime problem.",
         table(
-          ["Concern", "Runtime responsibility", "Build-time responsibility"],
+          ["Symptom", "Check", "Next step"],
           [
             [
-              "Components",
-              "Instantiate component behavior, state, lifecycle, and DOM updates.",
-              "Transform .kpa files into modules the runtime can execute.",
+              "Vite cannot import a .kpa file",
+              "Build configuration",
+              docLink("/tooling", "Check the Vite plugin"),
             ],
             [
-              "Routing",
-              "Match paths, update active links, render outlets, and handle navigation.",
-              "Keep route definitions typed and importable as ordinary application code.",
+              "The tag stays empty",
+              "Tag name, registration order and initialization errors",
+              docLink("/core-concepts/components", "Check registration"),
             ],
             [
-              "Documentation",
-              "Render documentation pages and navigation inside the selected shell.",
-              "Export route metadata and route maps so websites do not duplicate docs structure.",
+              "Clicking changes state but not the label",
+              "The binding and any watchList filters",
+              docLink("/core-concepts/reactivity", "Trace the update"),
             ],
           ],
         ),
       ),
       section(
         "contracts",
-        "Contracts",
-        "Explicit contracts keep modularity from becoming accidental coupling.",
-        "KoppaJS uses ordinary code, types, package exports, route definitions, and documentation pages to make boundaries inspectable. The goal is not ceremony; the goal is being able to tell which layer owns a behavior.",
+        "Component instances",
+        "One registration, two independent counters.",
+        "In the Minimal starter, replace the template in app-view.kpa with these two tags. Press + on the first counter. Only its own count changes.",
         join(
-          list([
-            "Core exposes the runtime entry points used by applications and plugins.",
-            "The router exposes route definitions and browser navigation behavior as a focused package.",
-            "The Vite plugin owns .kpa transformation and should not leak hidden runtime decisions.",
-            "The documentation package owns technical pages, route metadata, and embeddable docs integration.",
-          ]),
           codeBlock(
-            "Documentation integration surface",
-            "ts",
+            "Two counters in app-view.kpa",
+            "kpa",
             [
-              "registerDocumentation();",
-              "createDocumentationRoutes();",
-              "getDocumentationRouteMeta();",
-              "getDocumentationNavigationItems();",
-              "installDocumentationRouteMap();",
+              "[template]",
+              "  <counter-component></counter-component>",
+              "  <counter-component></counter-component>",
+              "[/template]",
             ].join("\n"),
+          ),
+          callout(
+            "Optional integrations",
+            `Use ${docLink("/routing", "Router")} to choose which page to mount for a URL. The ${docLink("/examples", "UI5 adapter")} loads controls and bridges custom events. Neither changes how you register a counter.`,
           ),
         ),
       ),
@@ -2319,11 +2361,10 @@ export const documentationPages = [
     name: "documentation-faq",
     label: "FAQ",
     description:
-      "Answer practical questions about KoppaJS product fit, tradeoffs, boundaries, and production use without marketing language.",
+      "Decide whether KoppaJS fits your browser app and which integrations you need.",
     eyebrow: "FAQ",
-    headline:
-      "The useful questions are usually about boundaries and tradeoffs.",
-    lead: "The website gives the product pitch. This section covers the questions that matter once you are deciding whether KoppaJS fits a real product surface.",
+    headline: "Does KoppaJS fit your app?",
+    lead: "Start with how your app renders, how users navigate and which tools your team already uses.",
     actions: [
       { label: "Migration", path: "/migration", variant: "primary" },
       { label: "Overview", path: "/overview" },
@@ -2339,45 +2380,31 @@ export const documentationPages = [
         "product-fit",
         "Product Fit",
         "What kind of application is KoppaJS good for?",
-        "It fits products that value component-first structure, explicit boundaries, readable bootstrapping, deterministic routing, and a runtime model that maintainers can still inspect after several releases.",
-        cardGrid(
-          3,
-          card(
-            "Good fit",
-            "Admin surfaces, documentation sites, internal tools, and long-lived browser apps where explicit control matters.",
-            "Yes",
-          ),
-          card(
-            "Weak fit",
-            "Products that expect a huge plugin marketplace to choose architecture for them.",
-            "Maybe not",
-          ),
-          card(
-            "What it optimizes",
-            "Clarity, explicit contracts, local component ownership, and a small mental model over framework spectacle.",
-            "Intent",
-          ),
+        "Use it for browser interfaces such as dashboards and forms, or add a custom element to an existing page.",
+        callout(
+          "Need server-rendered components?",
+          "Core renders in the browser. If your first response must contain the rendered component HTML, plan that output separately before adopting KoppaJS.",
         ),
       ),
       section(
         "runtime-tradeoffs",
         "Runtime Tradeoffs",
-        "What do you trade for that clarity?",
-        "You accept a smaller ecosystem, no hidden convenience layer, and a product philosophy that expects maintainers to own architectural decisions directly.",
+        "What do I need to manage myself?",
+        "Your app chooses its element names, CSS conventions and navigation structure.",
         list([
-          "There is no automatic CSS scoping layer.",
-          "The product is browser-first rather than SSR-first.",
-          "You introduce packages deliberately instead of pulling in an all-in-one framework surface.",
+          "Use unique custom element names with a hyphen, such as task-list.",
+          "Styles are not scoped automatically. Prefix selectors with your component tag or a dedicated class.",
+          "For client-side routes, configure your server to return the app entry page on a direct visit to a nested URL.",
         ]),
       ),
       section(
         "package-boundaries",
-        "Package Boundaries",
-        "Why not merge the packages into one large framework?",
-        "Because that would make the architecture easier to market and harder to maintain. KoppaJS keeps the contracts inspectable by letting runtime, router, build tooling, and documentation evolve as separate owned surfaces.",
+        "Package choices",
+        "Do I need Router or a UI5 installation?",
+        "No. Core and the Vite plugin are enough for a .kpa counter. Router adds URL-based navigation. The UI5 adapter integrates UI5 Web Components, even on a single page.",
         callout(
-          "Short answer",
-          "The ecosystem is intentionally modular because explicit boundaries are part of the product, not an implementation accident.",
+          "What about the editor tools?",
+          `The VS Code extension and kpa-check provide diagnostics during development. Your app runs without them. Compare ${docLink("/packages", "packages and tools")} by task.`,
           true,
         ),
       ),
@@ -2388,10 +2415,10 @@ export const documentationPages = [
     name: "documentation-migration",
     label: "Migration",
     description:
-      "Plan a sensible migration path into KoppaJS from a static Vite app, a prototype, or an earlier KoppaJS surface.",
+      "Add a component to an existing Vite project or upgrade the packages in a KoppaJS application.",
     eyebrow: "Migration",
-    headline: "A good migration plan preserves clarity while you move.",
-    lead: "The safest migration path is incremental. Start with a narrow route or shell, keep the bootstrap visible, and prove the runtime model before expanding the surface.",
+    headline: "Migrate one component at a time.",
+    lead: "Keep the current page and its URLs working while you replace one interactive element. Test that element in the production build before moving the next one.",
     actions: [
       { label: "Overview", path: "/overview", variant: "primary" },
       { label: "Packages", path: "/packages" },
@@ -2406,46 +2433,37 @@ export const documentationPages = [
       section(
         "incremental-plan",
         "Incremental Plan",
-        "Move one boundary at a time.",
-        "Start with a route, shell, or widget where explicit ownership is useful. Avoid migrating the entire product surface before the runtime model is proven in your team context.",
+        "Add KoppaJS to an existing Vite app.",
+        `Use ${docLink("/getting-started/manual-setup", "Manual Setup")} for an existing project. To compare with a starter, run create-koppajs in a new directory, not over your application.`,
         list(
           [
-            "Introduce the KoppaJS Vite plugin and a minimal bootstrap in a small browser surface.",
-            "Port a focused component group and keep the route boundary unchanged at first.",
-            "Add the router only when route ownership or deep links become part of the migrated surface.",
-            "Extract shared patterns after the first real feature ships, not before.",
+            "Add Core to your dependencies and the KoppaJS plugin to your Vite configuration. Keep existing plugins in place.",
+            "Choose a widget, register its tag before calling Core() and insert it where the old widget lived. Avoid letting two renderers update the same nodes.",
+            "Test the original inputs, keyboard behavior and cleanup after removing the element. Keep your existing router unless navigation itself is changing.",
           ],
           true,
         ),
       ),
       section(
         "from-earlier-koppajs",
-        "From Earlier KoppaJS",
-        "Treat older KoppaJS surfaces as architecture review opportunities.",
-        "The current discipline is about removing ambiguity: route ownership, docs integration, package roles, and component contracts should all be tightened while you migrate.",
-        cardGrid(
-          2,
-          card(
-            "Remove hidden wiring",
-            "Move startup logic into visible bootstrap files and explicit route definitions.",
-            "Upgrade",
-          ),
-          card(
-            "Normalize the package split",
-            "Make runtime, router, tooling, and documentation boundaries match the current public model.",
-            "Upgrade",
-          ),
-        ),
+        "From earlier KoppaJS",
+        "Which versions are you changing?",
+        "Compare each installed package with its release notes. The runtime, Vite integration and optional adapters have independent versions.",
+        list([
+          `For Core 3, register components with ${ic("Core.take()")} and start the runtime once with ${ic("Core()")}. Do not use the older ${ic("initDomEnvironment")} bootstrap.`,
+          `Vite plugin 2 needs Node.js 22.12.0 or later and Vite 7 or 8. Use a target of ES2015 or newer. The transform does not support ${ic("emitDecoratorMetadata")}. Keep TypeScript for your own type checks.`,
+          `If you want to keep the current page visible while the next mounts, pair Router 0.2 or later with Core 3.1 or later and configure ${docLink("/routing", "route presentation")}.`,
+        ]),
       ),
       section(
         "release-checks",
-        "Release Checks",
-        "Do not call a migrated surface done until the repository behavior matches production expectations.",
-        "A migration is not complete when the UI renders. It is complete when the versioning, CI, route coverage, and build behavior are stable enough to ship repeatedly.",
+        "Release checks",
+        "Verify the production build.",
+        "In either starter, run npm run build followed by npm run serve. In an existing project, use the equivalent scripts from your manifest.",
         list([
-          "Run linting, typechecking, unit tests, and a production build in CI.",
-          "Verify deep links, not-found behavior, and route metadata in a browser test.",
-          "Review package.json versions and dependency roles so the architecture is still legible from the manifest.",
+          "Open the migrated page directly. Exercise the widget, remove it and mount it again. Each click should still trigger exactly one update.",
+          "If you changed routing, reload a nested URL, try Back and Forward, then check an unknown path and the page title.",
+          "Run your existing tests. If you added .kpa diagnostics, run them alongside the TypeScript check.",
         ]),
       ),
     ),

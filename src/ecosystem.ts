@@ -1,72 +1,190 @@
-export type EcosystemPackage = {
-  readonly key: "core" | "router" | "vite-plugin" | "documentation";
+export type EcosystemCategory =
+  | "framework"
+  | "developer-tools"
+  | "supporting-projects";
+
+type Project = {
+  readonly key: string;
   readonly name: string;
-  readonly href: string;
-  readonly docsPath: string;
+  readonly repository: `https://github.com/koppajs/${string}`;
   readonly role: string;
   readonly summary: string;
-  readonly responsibilities: readonly string[];
-  readonly installCommand?: string;
 };
 
-export const ecosystemPackages: readonly EcosystemPackage[] = [
+type FrameworkPackage = Project & {
+  readonly category: "framework";
+  readonly usage: "runtime" | "build" | "optional";
+  readonly packageName: string;
+  readonly installCommand: string;
+  readonly docsPath: string;
+  readonly responsibilities: readonly string[];
+};
+
+export type EcosystemProject =
+  | FrameworkPackage
+  | (Project & {
+      readonly category: "developer-tools";
+      readonly usage: "workflow" | "infrastructure";
+      readonly packageName?: string;
+    })
+  | (Project & {
+      readonly category: "supporting-projects";
+      readonly usage: "resource";
+    });
+
+export const ecosystemProjects = [
   {
     key: "core",
-    name: "@koppajs/koppajs-core",
-    href: "https://github.com/koppajs/koppajs-core",
-    docsPath: "/api",
-    role: "Runtime",
-    summary:
-      "Registers components, installs plugins or modules, and boots the application with an intentionally small public contract.",
-    responsibilities: [
-      "Component registration through Core.take(...).",
-      "One-time application bootstrap through Core().",
-      "Lifecycle coordination, reactive state wiring, and component execution.",
-    ],
+    name: "Core",
+    category: "framework",
+    usage: "runtime",
+    role: "Browser runtime",
+    repository: "https://github.com/koppajs/koppajs-core",
+    packageName: "@koppajs/koppajs-core",
     installCommand: "pnpm add @koppajs/koppajs-core",
-  },
-  {
-    key: "router",
-    name: "@koppajs/koppajs-router",
-    href: "https://github.com/koppajs/koppajs-router",
-    docsPath: "/routing",
-    role: "Navigation",
+    docsPath: "/api",
     summary:
-      "Owns deterministic route matching, browser history integration, active-link state, redirects, and outlet rendering.",
+      "Registers components and updates the DOM when their state changes.",
     responsibilities: [
-      "Static, dynamic, nested, and fallback route matching.",
-      "Named route resolution and browser path generation.",
-      "Metadata updates, active-link synchronization, and scroll handling.",
+      "Component registration",
+      "Event binding",
+      "Lifecycle hooks",
     ],
-    installCommand: "pnpm add @koppajs/koppajs-router",
   },
   {
     key: "vite-plugin",
-    name: "@koppajs/koppajs-vite-plugin",
-    href: "https://github.com/koppajs/koppajs-vite-plugin",
-    docsPath: "/tooling",
-    role: "Build pipeline",
-    summary:
-      "Transforms .kpa files into deterministic modules for the KoppaJS runtime without injecting runtime behavior.",
-    responsibilities: [
-      "Template, style, and script extraction from .kpa files.",
-      "TypeScript, SCSS, and SASS transformation in the Vite pipeline.",
-      "Stable module output consumed by @koppajs/koppajs-core.",
-    ],
+    name: "Vite Plugin",
+    category: "framework",
+    usage: "build",
+    role: "Build integration",
+    repository: "https://github.com/koppajs/koppajs-vite-plugin",
+    packageName: "@koppajs/koppajs-vite-plugin",
     installCommand: "pnpm add -D @koppajs/koppajs-vite-plugin",
+    docsPath: "/tooling",
+    summary:
+      "Turns .kpa files into JavaScript modules you can import in a Vite app.",
+    responsibilities: [
+      "Template extraction",
+      "Script and style transformation",
+    ],
+  },
+  {
+    key: "router",
+    name: "Router",
+    category: "framework",
+    usage: "optional",
+    role: "Optional navigation",
+    repository: "https://github.com/koppajs/koppajs-router",
+    packageName: "@koppajs/koppajs-router",
+    installCommand: "pnpm add @koppajs/koppajs-router",
+    docsPath: "/routing",
+    summary:
+      "Gives each view a URL and renders the matching page in your outlet.",
+    responsibilities: [
+      "Route matching",
+      "Browser history",
+      "Active links and redirects",
+    ],
+  },
+  {
+    key: "ui5",
+    name: "UI5 Adapter",
+    category: "framework",
+    usage: "optional",
+    role: "Optional adapter",
+    repository: "https://github.com/koppajs/koppajs-ui5",
+    packageName: "@koppajs/koppajs-ui5",
+    installCommand: "pnpm add @koppajs/koppajs-ui5",
+    docsPath: "/examples",
+    summary:
+      "Loads UI5 Web Components and connects their custom events to your methods.",
+    responsibilities: [
+      "UI5 package loading",
+      "Theme and language settings",
+      "Event bridging",
+    ],
+  },
+  {
+    key: "create-koppajs",
+    name: "create-koppajs",
+    category: "developer-tools",
+    usage: "workflow",
+    role: "Project generator",
+    repository: "https://github.com/koppajs/create-koppajs",
+    packageName: "create-koppajs",
+    summary: "Create a project from the Minimal or Router starter.",
+  },
+  {
+    key: "kpa-check",
+    name: "kpa-check",
+    category: "developer-tools",
+    usage: "workflow",
+    role: "Diagnostics",
+    repository: "https://github.com/koppajs/koppajs-kpa-check",
+    packageName: "@koppajs/koppajs-kpa-check",
+    summary:
+      "Check .kpa files from your terminal or in continuous integration.",
+  },
+  {
+    key: "vscode-extension",
+    name: "VS Code Extension",
+    category: "developer-tools",
+    usage: "workflow",
+    role: "Editor support",
+    repository: "https://github.com/koppajs/koppajs-vscode-extension",
+    summary:
+      "Get syntax highlighting, completions and diagnostics as you edit .kpa files.",
+  },
+  {
+    key: "language-core",
+    name: "Language Core",
+    category: "developer-tools",
+    usage: "infrastructure",
+    role: "Language analysis",
+    repository: "https://github.com/koppajs/koppajs-language-core",
+    packageName: "@koppajs/koppajs-language-core",
+    summary:
+      "Reuse the same .kpa analysis as the CLI and editor tools in your own tooling.",
+  },
+  {
+    key: "language-server",
+    name: "Language Server",
+    category: "developer-tools",
+    usage: "infrastructure",
+    role: "Editor integration",
+    repository: "https://github.com/koppajs/koppajs-language-server",
+    packageName: "@koppajs/koppajs-language-server",
+    summary:
+      "Connect an editor to Language Core through the Language Server Protocol.",
+  },
+  {
+    key: "website",
+    name: "Website",
+    category: "supporting-projects",
+    usage: "resource",
+    role: "Getting started",
+    repository: "https://github.com/koppajs/koppajs-website",
+    summary: "Try the live counter and compare the starter projects.",
   },
   {
     key: "documentation",
-    name: "koppajs-documentation",
-    href: "https://github.com/koppajs/koppajs-documentation",
-    docsPath: "/architecture",
-    role: "Documentation system",
+    name: "Documentation",
+    category: "supporting-projects",
+    usage: "resource",
+    role: "Guides and reference",
+    repository: "https://github.com/koppajs/koppajs-documentation",
     summary:
-      "Runs as a standalone documentation app and exports the embeddable documentation contract consumed by the official website.",
-    responsibilities: [
-      "Navigation, route metadata, and route map generation for the docs surface.",
-      "Shared product language and reference content across the public site and docs app.",
-      "Embeddable documentation rendering without duplicating docs routing logic.",
-    ],
+      "Follow a guide, look up an API or suggest a correction to an example.",
   },
-];
+] as const satisfies readonly EcosystemProject[];
+
+// Keep the package entry point and field names used by existing hosts.
+export const ecosystemPackages = ecosystemProjects
+  .filter((project) => project.category === "framework")
+  .map(({ packageName, repository, ...project }) => ({
+    ...project,
+    name: packageName,
+    href: repository,
+  }));
+
+export type EcosystemPackage = (typeof ecosystemPackages)[number];

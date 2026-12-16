@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the docs shell and navigates through the 0.0.5 route structure", async ({
+test("renders the docs shell and navigates through the public guides", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    "Start here after the product overview: package map, learning paths, runtime model, and technical documentation routes.",
+    "Build a KoppaJS app, follow a component from source to the DOM and choose packages for routing or UI5 Web Components.",
   );
 
   await expect(page).toHaveURL(/\/overview$/);
@@ -116,3 +116,81 @@ test("renders the docs shell and navigates through the 0.0.5 route structure", a
     }),
   ).toBeVisible();
 });
+
+test("balances standalone headings without orphaning the last word", async ({
+  page,
+}) => {
+  await page.goto("/getting-started/first-component");
+  const title = page.locator(".docs-page__title");
+  await expect(title).toContainText("conceal it.");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 390, 320, 900, 901, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await title.evaluate(
+        (el) => el.parentElement!.clientWidth - el.clientWidth,
+      ),
+    ).toBe(0);
+    const orphaned = await page
+      .locator(".docs-page__title, .docs-section__title")
+      .evaluateAll((headings) => {
+        const range = document.createRange();
+        return headings.flatMap((heading) => {
+          const node = heading.firstChild!;
+          const words = Array.from(node.textContent!.matchAll(/\S+/g));
+          if (words.length < 2) return [];
+          range.setStart(node, words.at(-2)!.index);
+          range.setEnd(node, node.textContent!.trimEnd().length);
+          const visible = Array.from(range.getClientRects()).filter(
+            (rect) => rect.width > 0,
+          );
+          return visible.length > 1 ? [heading.textContent] : [];
+        });
+      });
+    expect(orphaned, `Isolated ending at ${width}px`).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+});
+
+for (const width of [390, 1440]) {
+  test(`separates package choices from tools and resources at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/overview");
+    await expect(
+      page.locator("#system-map tbody tr td:first-child"),
+    ).toHaveText([
+      "@koppajs/koppajs-core",
+      "@koppajs/koppajs-vite-plugin",
+      "@koppajs/koppajs-router",
+      "@koppajs/koppajs-ui5",
+    ]);
+    await page.locator('#system-map a[data-doc-path="/packages"]').click();
+    await expect(page).toHaveURL(/\/packages$/);
+    await expect(page.locator("#official-packages h3")).toHaveText([
+      "Core",
+      "Vite Plugin",
+      "Router",
+      "UI5 Adapter",
+    ]);
+    await expect(
+      page.locator('#selection a[href^="https://github.com/"]'),
+    ).toHaveCount(5);
+    await expect(page.locator("#supporting-projects a")).toHaveText([
+      "Website on GitHub",
+      "Documentation on GitHub",
+    ]);
+    await expect(page.locator("#supporting-projects code")).toHaveCount(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await page.getByRole("link", { name: "UI5 Adapter guide" }).click();
+    await expect(page).toHaveURL(/\/examples$/);
+    await expect(page.locator("#what-to-copy")).toContainText(
+      "createKoppajsUi5Module",
+    );
+  });
+}

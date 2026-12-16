@@ -12,3 +12,18 @@ documentation-standalone-shell {
 documentation-standalone-shell .documentation-standalone-outlet {
   min-height: 100vh;
 }
+
+documentation-standalone-shell .docs-page__title,
+documentation-standalone-shell .docs-section__title {
+  text-wrap: balance;
+}
+
+documentation-standalone-shell .docs-page__title {
+  max-width: none;
+}
+
+@media (max-width: 27.5rem) {
+  documentation-standalone-shell .docs-page__title {
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
+  }
+}

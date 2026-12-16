@@ -114,6 +114,13 @@ router adapter at `/routing`. `src/documentation-config.ts` generates routes,
 navigation and metadata. Standalone routes redirect `/` to `/overview` and
 include an explicit not-found fallback.
 
+`src/ecosystem.ts` exposes `ecosystemProjects` through `./ecosystem` and the
+integration entry points. Use the `category` field to distinguish Framework
+Packages, Developer Tools and Supporting Projects. `ecosystemPackages` is the
+framework-only view: consumers with exhaustive key maps must handle `ui5`
+instead of `documentation`. Check public visibility against the organization
+listing as described in [the website spec](docs/specs/documentation-website.md).
+
 Embedded consumers use `src/integration.ts` through the package root or
 `./integration`. The host supplies compatible Core and Router peers and owns
 runtime startup, the outlet and presentation settings. `registerDocumentation()`
