@@ -22,7 +22,7 @@ describe("repository metadata contract", () => {
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("<title>KoppaJS Documentation</title>");
     expect(html).toContain(
-      "Complete KoppaJS user documentation with standalone and embeddable documentation interfaces.",
+      "Build a KoppaJS app with .kpa components, reactive state and optional routing. Explore setup guides, examples and the API reference.",
     );
   });
 
@@ -55,7 +55,7 @@ describe("repository metadata contract", () => {
     }
   });
 
-  it("declares the 0.0.5 release baseline and local engine policy", () => {
+  it("declares the 0.0.6 release baseline and local engine policy", () => {
     const packageJson = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
     ) as {
@@ -71,7 +71,7 @@ describe("repository metadata contract", () => {
       "utf8",
     ).trim();
 
-    expect(packageJson.version).toBe("0.0.5");
+    expect(packageJson.version).toBe("0.0.6");
     expect(packageJson.engines?.node).toBe(">=22");
     expect(nvmrc).toBe("22");
     expect(npmrc).toContain("engine-strict=true");

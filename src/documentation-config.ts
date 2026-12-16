@@ -224,7 +224,7 @@ export const getDocumentationShellCopy = () => ({
   eyebrow: "KoppaJS",
   title: "Documentation",
   summary:
-    "Standalone documentation with an embeddable route and navigation contract for the public website.",
+    "Build your first component, choose framework packages and find the API reference.",
   navigationLabel: "Documentation navigation",
 });
 

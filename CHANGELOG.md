@@ -16,6 +16,19 @@ This section is intentionally empty.
 
 ---
 
+## [0.0.6]
+
+- Classify public projects by role in `ecosystemProjects`. The existing
+  `ecosystemPackages` export now lists framework packages only, including the
+  optional UI5 adapter. Move website and documentation links to supporting projects.
+- Explain setup, component lifecycle, routing and upgrades from the perspective
+  of an application developer. Align Node.js requirements and scripts with
+  `create-koppajs` and make the npm and npx commands separately copyable.
+- Balance standalone article and section headings and give longer titles the
+  full reading column on desktop and a responsive size on narrow screens.
+
+---
+
 ## [0.0.5]
 
 - Align development and peer dependencies with Core 3.1.0 and Router 0.2.0.

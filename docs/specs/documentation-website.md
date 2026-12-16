@@ -21,6 +21,9 @@ documentation website hosted in this repository.
   fallback route.
 - `/api` explains Core tree readiness, its limits and rejection cases. `/routing`
   shows the optional presentation adapter, cancellation and failure behavior.
+- Standalone article and section headings balance their lines within the reading
+  column. Article titles use the available width rather than a fixed character
+  limit and scale down on small screens without changing the embedded theme.
 - Standalone boot passes Core's `whenComponentTreeReady` to the router as
   `presentation.waitUntilReady`. The router applies metadata and notifies
   listeners only after the nested documentation layout mounts.
@@ -29,6 +32,31 @@ documentation website hosted in this repository.
 - The website must explain the roles of `@koppajs/koppajs-core`,
   `@koppajs/koppajs-vite-plugin`, and `@koppajs/koppajs-router` without
   duplicating package-local release or implementation contracts verbatim.
+
+## Public ecosystem
+
+`src/ecosystem.ts` is the catalog for `/packages` and embedded consumers.
+Admit only repositories listed by the unauthenticated GitHub organization API
+(`https://api.github.com/orgs/koppajs/repos?type=public&per_page=100`). Check
+visibility when changing the catalog and before release. Do not query GitHub
+from the application or infer visibility from npm publication or a local checkout.
+If a project is not public, omit it entirely, including examples and metadata.
+
+Classify each project once by what it does for an application developer:
+
+- **Framework Packages** build or run the application: `koppajs-core` (runtime),
+  `koppajs-vite-plugin` (build integration for `.kpa`), `koppajs-router`
+  (optional navigation), `koppajs-ui5` (optional UI5 adapter).
+- **Developer Tools** support development: `create-koppajs` (generation),
+  `koppajs-kpa-check` (diagnostics), `koppajs-vscode-extension` (editor),
+  `koppajs-language-core` and `koppajs-language-server` (tool infrastructure).
+- **Supporting Projects** explain or present KoppaJS: `koppajs-website` and
+  `koppajs-documentation`. Link to them as resources, never as dependencies.
+
+A development dependency can implement a framework build step. An optional
+adapter is still a framework package. Only show installation instructions for
+available packages, not every public repository. Keep host integration in
+contributor documentation. Preserve the existing routes and section anchors.
 
 ## Constraints
 
@@ -50,6 +78,8 @@ documentation website hosted in this repository.
 
 ## Validation or Acceptance Criteria
 
+- Vitest checks the public catalog, package-only projection and article links.
+- Playwright checks category membership and links on `/packages`.
 - Vitest covers standalone presentation wiring and host-owned embedded boot.
 - Playwright follows the API link to Routing and verifies the mounted content
   and title at the route-change event.

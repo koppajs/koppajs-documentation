@@ -16,14 +16,19 @@ import {
   withDocumentationBase,
   withDocumentationBaseStyle,
 } from "./documentation-config";
-import { ecosystemPackages } from "./ecosystem";
 import { normalizeRedirectedRouteUrl } from "./router-runtime";
+
+export {
+  ecosystemPackages,
+  ecosystemProjects,
+  type EcosystemProject,
+  type EcosystemCategory,
+} from "./ecosystem";
 
 export {
   createDocumentationRouteMap,
   createDocumentationRoutes,
   documentationNavigationItems,
-  ecosystemPackages,
   getDocumentationNavigationItems,
   getDocumentationRouteMap,
   getDocumentationRouteMeta,
